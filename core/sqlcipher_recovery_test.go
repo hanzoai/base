@@ -1,4 +1,4 @@
-//go:build linux && cgo && sqlcipher_recovery
+//go:build linux && cgo
 
 package core_test
 
@@ -32,7 +32,7 @@ const (
 
 func TestSQLCipherWALRecovery(t *testing.T) {
 	if !sqlite.CodecLinked() {
-		t.Fatal("this test requires the live SQLCipher codec")
+		t.Skip("SQLCipher codec not linked")
 	}
 	// Fixed test keys only. No user data or credentials are involved.
 	key := bytes.Repeat([]byte{0x45}, 32)

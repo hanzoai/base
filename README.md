@@ -74,14 +74,16 @@ first in `CGO_LDFLAGS`. The test requires access to the Go modules pinned in
 ```sh
 export CGO_ENABLED=1
 export CGO_CFLAGS="-DSQLITE_HAS_CODEC -DSQLITE_USE_URI=1 $(pkg-config --cflags sqlcipher)"
-export CGO_LDFLAGS="$(pkg-config --libs sqlcipher)"
-go test -race -tags 'libsqlite3 sqlite_fts5 sqlcipher_recovery' \
+export CGO_LDFLAGS="-L/path/to/local/linker-directory $(pkg-config --libs sqlcipher)"
+go test -race -tags 'libsqlite3 sqlite_fts5' \
   ./core -run '^TestSQLCipherWALRecovery$' -count=3 -v
 ```
 
-The test checks for a live SQLCipher codec before starting. It creates a Base
-collection, runs concurrent reads and writes, kills the writer, and checks that
-only the original key can reopen the database and recover every committed record.
+On Linux with CGO enabled, the regular test suite includes this test. It skips
+when the SQLCipher codec is unavailable. With SQLCipher linked, it creates a
+Base collection, runs concurrent reads and writes, kills the writer, and checks
+that only the original key can reopen the database and recover every committed
+record.
 
 ## Use it as a Go library
 
