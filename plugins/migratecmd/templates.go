@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 const (
@@ -302,8 +302,8 @@ func (p *plugin) goBlankTemplate() (string, error) {
 	const template = `package %s
 
 import (
-	"github.com/hanzoai/base/core"
-	m "github.com/hanzoai/base/migrations"
+	"hanzo.ai/base/core"
+	m "hanzo.ai/base/migrations"
 )
 
 func init() {
@@ -344,8 +344,8 @@ func (p *plugin) goSnapshotTemplate(collections []*core.Collection) (string, err
 	const template = `package %s
 
 import (
-	"github.com/hanzoai/base/core"
-	m "github.com/hanzoai/base/migrations"
+	"hanzo.ai/base/core"
+	m "hanzo.ai/base/migrations"
 )
 
 func init() {
@@ -385,8 +385,8 @@ func (p *plugin) goCreateTemplate(collection *core.Collection) (string, error) {
 import (
 	"encoding/json"
 
-	"github.com/hanzoai/base/core"
-	m "github.com/hanzoai/base/migrations"
+	"hanzo.ai/base/core"
+	m "hanzo.ai/base/migrations"
 )
 
 func init() {
@@ -438,8 +438,8 @@ func (p *plugin) goDeleteTemplate(collection *core.Collection) (string, error) {
 import (
 	"encoding/json"
 
-	"github.com/hanzoai/base/core"
-	m "github.com/hanzoai/base/migrations"
+	"hanzo.ai/base/core"
+	m "hanzo.ai/base/migrations"
 )
 
 func init() {
@@ -624,8 +624,8 @@ func (p *plugin) goDiffTemplate(new *core.Collection, old *core.Collection) (str
 		imports += "\n\t\"encoding/json\"\n"
 	}
 
-	imports += "\n\t\"github.com/hanzoai/base/core\""
-	imports += "\n\tm \"github.com/hanzoai/base/migrations\""
+	imports += "\n\t\"hanzo.ai/base/core\""
+	imports += "\n\tm \"hanzo.ai/base/migrations\""
 	// ---
 
 	const template = `package %s

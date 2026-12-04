@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/router"
 )
 
 // StaticWildcardParam is the name of Static handler wildcard parameter.

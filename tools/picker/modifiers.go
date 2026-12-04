@@ -3,7 +3,7 @@ package picker
 import (
 	"fmt"
 
-	"github.com/hanzoai/base/tools/tokenizer"
+	"hanzo.ai/base/tools/tokenizer"
 )
 
 var Modifiers = map[string]ModifierFactoryFunc{}

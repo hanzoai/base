@@ -3,7 +3,7 @@ package apis
 import (
 	"testing"
 
-	"github.com/hanzoai/authz"
+	"hanzo.ai/authz"
 )
 
 // TestOrgOf pins which org a token acts in, one claim shape at a time.

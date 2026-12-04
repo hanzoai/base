@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // op is one operator of a filter input, with the GraphQL type it takes.

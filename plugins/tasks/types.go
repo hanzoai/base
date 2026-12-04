@@ -13,7 +13,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/tools/types"
 )
 
 // TaskState represents the lifecycle state of a task.

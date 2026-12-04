@@ -1,7 +1,7 @@
 package migrations
 
 import (
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // Functions live in the Base they run in.

@@ -9,10 +9,10 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/hook"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/hook"
 
-	_ "github.com/hanzoai/base/migrations"
+	_ "hanzo.ai/base/migrations"
 )
 
 // TestApp is a wrapper app instance used for testing.

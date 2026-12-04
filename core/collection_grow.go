@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/hanzoai/base/tools/dbutils"
+	"hanzo.ai/base/tools/dbutils"
 )
 
 // Growth is what a grow changed.

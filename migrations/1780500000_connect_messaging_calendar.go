@@ -1,8 +1,8 @@
 package migrations
 
 import (
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/types"
 )
 
 // Connected-accounts + email + calendar sync data model — the foundation for a

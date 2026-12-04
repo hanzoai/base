@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/filesystem"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/filesystem"
 )
 
 func TestFileAsMap(t *testing.T) {

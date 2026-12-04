@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/tools/filesystem/blob"
-	"github.com/hanzoai/base/tools/filesystem/internal/s3blob"
-	"github.com/hanzoai/base/tools/filesystem/internal/s3blob/s3"
-	"github.com/hanzoai/base/tools/filesystem/internal/s3blob/s3/tests"
+	"hanzo.ai/base/tools/filesystem/blob"
+	"hanzo.ai/base/tools/filesystem/internal/s3blob"
+	"hanzo.ai/base/tools/filesystem/internal/s3blob/s3"
+	"hanzo.ai/base/tools/filesystem/internal/s3blob/s3/tests"
 )
 
 func TestNew(t *testing.T) {

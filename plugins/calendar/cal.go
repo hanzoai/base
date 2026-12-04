@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // cal.go is the adapter that maps Base scheduling records to Cal.com's API-v2 JSON

@@ -18,7 +18,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/hanzoai/plugin/extruntime"
+	"hanzo.ai/plugin/extruntime"
 )
 
 type okOut struct {

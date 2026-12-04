@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/apis"
+	"hanzo.ai/base/apis"
 )
 
 // entryWire decodes what entryView writes. The handler returns a map, so the

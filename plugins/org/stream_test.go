@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // posts puts a collection into an org's Base that anyone may read and write, so

@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/hanzoai/base/tools/store"
+	"hanzo.ai/base/tools/store"
 )
 
 func TestNew(t *testing.T) {

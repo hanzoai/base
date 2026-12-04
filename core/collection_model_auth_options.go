@@ -7,8 +7,8 @@ import (
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/go-ozzo/ozzo-validation/v4/is"
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/base/tools/types"
 	"github.com/spf13/cast"
 )
 

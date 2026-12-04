@@ -33,7 +33,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/hanzoai/replicate"
+	"hanzo.ai/replicate"
 )
 
 // Handle is a running replication of one base DB. Stop it on evict/close.

@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/base/tools/security"
 )
 
 // holdsMaxEntries is the HARD cap on live holds. reserve() never grows the map past

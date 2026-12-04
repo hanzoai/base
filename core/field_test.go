@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
 )
 
 func testFieldBaseMethods(t *testing.T, fieldType string) {

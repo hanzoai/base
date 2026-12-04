@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"github.com/hanzoai/base/cmd/cli"
+	"hanzo.ai/base/cmd/cli"
 	"github.com/spf13/cobra"
 )
 

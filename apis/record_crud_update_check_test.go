@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
 )
 
 // userToken is a signed auth token for users/4q1xlclmfloku33 in the test data.

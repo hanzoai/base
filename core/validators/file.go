@@ -6,7 +6,7 @@ import (
 
 	"github.com/gabriel-vasile/mimetype"
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/tools/filesystem"
+	"hanzo.ai/base/tools/filesystem"
 )
 
 // UploadedFileSize checks whether the validated [*filesystem.File]

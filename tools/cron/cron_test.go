@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/tools/tasks"
+	"hanzo.ai/base/tools/tasks"
 )
 
 func TestCronNew(t *testing.T) {

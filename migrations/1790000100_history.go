@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // _history holds a row for every create, update and delete of a record in a

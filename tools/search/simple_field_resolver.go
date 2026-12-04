@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hanzoai/base/tools/inflector"
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/orm/dialect"
-	"github.com/hanzoai/orm/query"
+	"hanzo.ai/base/tools/inflector"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/orm/dialect"
+	"hanzo.ai/orm/query"
 )
 
 type NullFallbackPreference int

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/logger"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/logger"
+	"hanzo.ai/dbx"
 )
 
 func TestBaseAppLoggerLevelDevPrint(t *testing.T) {

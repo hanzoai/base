@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/hanzoai/plugin/extruntime"
+	"hanzo.ai/plugin/extruntime"
 )
 
 func main() { fmt.Println(extruntime.NewNative().Name()) }

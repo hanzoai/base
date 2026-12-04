@@ -18,11 +18,11 @@ import (
 	"github.com/disintegration/imaging"
 	"github.com/fatih/color"
 	"github.com/gabriel-vasile/mimetype"
-	"github.com/hanzoai/base/tools/filesystem/blob"
-	"github.com/hanzoai/base/tools/filesystem/internal/fileblob"
-	"github.com/hanzoai/base/tools/filesystem/internal/s3blob"
-	"github.com/hanzoai/base/tools/filesystem/internal/s3blob/s3"
-	"github.com/hanzoai/base/tools/list"
+	"hanzo.ai/base/tools/filesystem/blob"
+	"hanzo.ai/base/tools/filesystem/internal/fileblob"
+	"hanzo.ai/base/tools/filesystem/internal/s3blob"
+	"hanzo.ai/base/tools/filesystem/internal/s3blob/s3"
+	"hanzo.ai/base/tools/list"
 
 	// explicit webp decoder because disintegration/imaging does not support webp
 	_ "golang.org/x/image/webp"

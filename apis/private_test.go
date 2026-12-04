@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/dbx"
 )
 
 // Reuse the auth tokens baked into tests/data — same user the rest of the

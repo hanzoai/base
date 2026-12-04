@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/domodwyer/mailyak/v3"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/security"
 )
 
 var _ Mailer = (*SMTPClient)(nil)

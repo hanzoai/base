@@ -15,14 +15,14 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/hanzoai/authz"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/claims"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/router"
-	"github.com/hanzoai/base/tools/routine"
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/authz"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/claims"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/router"
+	"hanzo.ai/base/tools/routine"
+	"hanzo.ai/base/tools/security"
 	"github.com/spf13/cast"
 )
 

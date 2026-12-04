@@ -8,13 +8,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/orm/dialect"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/dbutils"
-	"github.com/hanzoai/base/tools/types"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/dbutils"
+	"hanzo.ai/base/tools/types"
+	"hanzo.ai/dbx"
 )
 
 func TestRecordQueryWithDifferentCollectionValues(t *testing.T) {

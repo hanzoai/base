@@ -19,7 +19,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // Register wires HA into the given app.

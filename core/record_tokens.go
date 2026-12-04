@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/base/tools/security"
 )
 
 // Supported record token types

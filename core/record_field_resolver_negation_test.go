@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/search"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/search"
 )
 
 // theGrammar is every sign operator fexpr scans. Four of them negate — "!=" and

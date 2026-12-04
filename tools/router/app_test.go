@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/tools/router"
-	"github.com/zap-proto/zip"
+	"hanzo.ai/base/tools/router"
+	"zap-proto.io/zip"
 )
 
 // answered is one reply, as a caller sees it.

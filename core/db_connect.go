@@ -3,8 +3,8 @@
 package core
 
 import (
-	"github.com/hanzoai/dbx"
-	"github.com/hanzoai/sqlite"
+	"hanzo.ai/dbx"
+	"hanzo.ai/sqlite"
 )
 
 // DefaultDBConnect opens an embedded SQLite database on the canonical Hanzo

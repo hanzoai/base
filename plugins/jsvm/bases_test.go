@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/dop251/goja"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
 )
 
 // firing is one call of an extension's hook: the Base it fired on, and what

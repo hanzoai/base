@@ -8,8 +8,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/hanzoai/base/core"
-	rep "github.com/hanzoai/replicate"
+	"hanzo.ai/base/core"
+	rep "hanzo.ai/replicate"
 )
 
 // MustRegister registers auto-replication for all SQLite DBs in Base's data dir.

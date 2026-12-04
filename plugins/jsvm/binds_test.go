@@ -18,13 +18,13 @@ import (
 
 	"github.com/dop251/goja"
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/filesystem"
-	"github.com/hanzoai/base/tools/mailer"
-	"github.com/hanzoai/base/tools/router"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/filesystem"
+	"hanzo.ai/base/tools/mailer"
+	"hanzo.ai/base/tools/router"
+	"hanzo.ai/base/tools/types"
 	"github.com/spf13/cast"
 )
 

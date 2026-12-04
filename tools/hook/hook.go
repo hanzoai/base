@@ -4,7 +4,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/base/tools/security"
 )
 
 // Handler defines a single Hook handler.

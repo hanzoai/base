@@ -3,7 +3,7 @@ package subscriptions_test
 import (
 	"testing"
 
-	"github.com/hanzoai/base/tools/subscriptions"
+	"hanzo.ai/base/tools/subscriptions"
 )
 
 func TestNewBroker(t *testing.T) {

@@ -14,8 +14,8 @@ import (
 	"strings"
 
 	"github.com/gabriel-vasile/mimetype"
-	"github.com/hanzoai/base/tools/inflector"
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/base/tools/inflector"
+	"hanzo.ai/base/tools/security"
 )
 
 // FileReader defines an interface for a file resource reader.

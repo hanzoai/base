@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/hanzoai/base/tools/claims"
+	"hanzo.ai/base/tools/claims"
 )
 
 func TestAssertGatewayUpstream_RefusesUnset(t *testing.T) {

@@ -6,8 +6,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/hanzoai/dbx"
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/dbx"
+	"hanzo.ai/orm/dialect"
 )
 
 // savepoints names the nested transactions of an engine that has them.

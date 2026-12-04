@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/hanzoai/orm/query"
+	"hanzo.ai/orm/query"
 )
 
 var _ query.Expression = (*MultiMatchSubquery)(nil)

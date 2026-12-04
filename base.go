@@ -11,15 +11,15 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	"github.com/hanzoai/base/cmd"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/plugins/zap"
-	"github.com/hanzoai/base/tools/filesystem"
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/osutils"
+	"hanzo.ai/base/cmd"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/plugins/zap"
+	"hanzo.ai/base/tools/filesystem"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/osutils"
 	"github.com/spf13/cobra"
 
-	_ "github.com/hanzoai/base/migrations"
+	_ "hanzo.ai/base/migrations"
 )
 
 var _ core.App = (*Base)(nil)

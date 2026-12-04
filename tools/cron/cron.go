@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hanzoai/base/tools/tasks"
+	"hanzo.ai/base/tools/tasks"
 )
 
 // Cron is a crontab-like scheduler. Since the v2 refactor it is a shim

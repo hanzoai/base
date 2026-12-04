@@ -7,13 +7,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/dbx"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/base/tools/types"
 )
 
 func TestRecordFieldResolverAllowedFields(t *testing.T) {

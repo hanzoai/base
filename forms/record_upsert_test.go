@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/forms"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/filesystem"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/forms"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/filesystem"
 )
 
 func TestRecordUpsertLoad(t *testing.T) {

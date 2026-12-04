@@ -1,6 +1,6 @@
 package graph
 
-import "github.com/hanzoai/base/core"
+import "hanzo.ai/base/core"
 
 // composite is the shape of a composite field's value: the object it answers,
 // the parts a filter, a sort and an input name, in the order its field names

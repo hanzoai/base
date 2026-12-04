@@ -4,8 +4,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	_ "github.com/hanzoai/base/migrations"
+	"hanzo.ai/base/core"
+	_ "hanzo.ai/base/migrations"
 )
 
 // newTestApp creates a minimal base app for testing (no import of tests package to avoid cycles).

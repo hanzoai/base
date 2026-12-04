@@ -5,8 +5,8 @@ import (
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/go-ozzo/ozzo-validation/v4/is"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/mailer"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/mailer"
 )
 
 // TestEmailSend proves the configured SMTP settings can deliver a message.

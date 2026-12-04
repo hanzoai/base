@@ -26,10 +26,10 @@ import (
 	"os"
 	"time"
 
-	"github.com/hanzoai/base/network"
+	"hanzo.ai/base/network"
 
 	// Canonical Hanzo SQLite driver — registers "sqlite", matches core/base.
-	_ "github.com/hanzoai/sqlite"
+	_ "hanzo.ai/sqlite"
 )
 
 func main() {

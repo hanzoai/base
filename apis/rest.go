@@ -13,10 +13,10 @@ import (
 	"strings"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/router"
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/orm/query"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/router"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/orm/query"
 )
 
 // The REST data wire: one table per path, filters in the query string.

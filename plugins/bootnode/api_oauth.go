@@ -9,8 +9,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/plugins/bootnode/auth"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/plugins/bootnode/auth"
 )
 
 // handleOAuthCallback exchanges an OAuth2 authorization code for an access

@@ -44,7 +44,7 @@ ENV GOEXPERIMENT=${GO_EXPERIMENT}
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build \
-    -ldflags="-s -w -X github.com/hanzoai/base.Version=$(git describe --tags --always 2>/dev/null || echo 'dev')" \
+    -ldflags="-s -w -X hanzo.ai/base.Version=$(git describe --tags --always 2>/dev/null || echo 'dev')" \
     -o /build/base \
     ./examples/base/main.go
 

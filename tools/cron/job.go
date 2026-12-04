@@ -3,7 +3,7 @@ package cron
 import (
 	"encoding/json"
 
-	"github.com/hanzoai/base/tools/tasks"
+	"hanzo.ai/base/tools/tasks"
 )
 
 // Job is a read-only view of a registered schedule, returned by Cron.Jobs().

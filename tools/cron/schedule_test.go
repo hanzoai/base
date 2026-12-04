@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/tools/cron"
+	"hanzo.ai/base/tools/cron"
 )
 
 func TestNewMoment(t *testing.T) {

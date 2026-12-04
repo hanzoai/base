@@ -20,9 +20,9 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/archive"
-	"github.com/hanzoai/base/tools/osutils"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/archive"
+	"hanzo.ai/base/tools/osutils"
 	"github.com/spf13/cobra"
 )
 

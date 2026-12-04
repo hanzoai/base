@@ -8,16 +8,16 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/hanzoai/base/tools/cron"
-	"github.com/hanzoai/base/tools/filesystem"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/logger"
-	"github.com/hanzoai/base/tools/mailer"
-	"github.com/hanzoai/base/tools/store"
-	"github.com/hanzoai/base/tools/subscriptions"
-	"github.com/hanzoai/base/tools/tasks"
-	"github.com/hanzoai/dbx"
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/base/tools/cron"
+	"hanzo.ai/base/tools/filesystem"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/logger"
+	"hanzo.ai/base/tools/mailer"
+	"hanzo.ai/base/tools/store"
+	"hanzo.ai/base/tools/subscriptions"
+	"hanzo.ai/base/tools/tasks"
+	"hanzo.ai/dbx"
+	"hanzo.ai/orm/dialect"
 )
 
 // App defines the main Base app interface.

@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/hanzoai/tasks/pkg/sdk/activity"
+	"hanzo.ai/tasks/pkg/sdk/activity"
 )
 
 // ExecuteTaskActivity is the Temporal activity that executes a task.

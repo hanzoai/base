@@ -39,8 +39,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/modules"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/modules"
 )
 
 // Name is the module's name.

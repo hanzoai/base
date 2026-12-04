@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/tools/logger"
+	"hanzo.ai/base/tools/logger"
 	luxlog "github.com/luxfi/log"
 )
 

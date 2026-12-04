@@ -12,14 +12,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/archive"
-	"github.com/hanzoai/base/tools/filesystem"
-	"github.com/hanzoai/base/tools/filesystem/blob"
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/archive"
+	"hanzo.ai/base/tools/filesystem"
+	"hanzo.ai/base/tools/filesystem/blob"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/base/tools/types"
 )
 
 func TestBackupsList(t *testing.T) {

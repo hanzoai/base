@@ -5,7 +5,7 @@ import (
 	"encoding/xml"
 	"testing"
 
-	"github.com/hanzoai/base/tools/filesystem/internal/s3blob/s3"
+	"hanzo.ai/base/tools/filesystem/internal/s3blob/s3"
 )
 
 func TestResponseErrorSerialization(t *testing.T) {

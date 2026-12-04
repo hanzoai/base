@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/tools/types"
 )
 
 func TestParseJSONRaw(t *testing.T) {

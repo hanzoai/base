@@ -9,10 +9,10 @@ import (
 	"strings"
 
 	"github.com/ganigeorgiev/fexpr"
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/base/tools/store"
-	"github.com/hanzoai/orm/dialect"
-	"github.com/hanzoai/orm/query"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/base/tools/store"
+	"hanzo.ai/orm/dialect"
+	"hanzo.ai/orm/query"
 	"github.com/spf13/cast"
 )
 

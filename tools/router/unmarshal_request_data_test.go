@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/tools/router"
 )
 
 func pointer[T any](val T) *T {

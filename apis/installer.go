@@ -6,9 +6,9 @@ import (
 	"os"
 
 	"github.com/fatih/color"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/osutils"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/osutils"
+	"hanzo.ai/dbx"
 )
 
 // DefaultInstallerFunc tells an operator how to create the first superuser.

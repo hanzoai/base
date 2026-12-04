@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
-	"github.com/hanzoai/base/tools/logger"
-	"github.com/hanzoai/base/tools/store"
+	"hanzo.ai/base/tools/logger"
+	"hanzo.ai/base/tools/store"
 	"github.com/spf13/cast"
 )
 

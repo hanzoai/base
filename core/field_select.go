@@ -7,8 +7,8 @@ import (
 	"strconv"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/types"
 )
 
 func init() {

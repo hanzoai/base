@@ -16,8 +16,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/network"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/network"
+	"hanzo.ai/base/tools/router"
 )
 
 // ── parsePeerHTTPEndpoints ─────────────────────────────────────────

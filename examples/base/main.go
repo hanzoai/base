@@ -7,21 +7,21 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/hanzoai/base"
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	_ "github.com/hanzoai/base/modules/crm" // the CRM, installable into any org's Base
-	"github.com/hanzoai/base/plugins/bootnode"
-	"github.com/hanzoai/base/plugins/calendar"
-	"github.com/hanzoai/base/plugins/cloudsql"
-	"github.com/hanzoai/base/plugins/ghupdate"
-	"github.com/hanzoai/base/plugins/jsvm"
-	"github.com/hanzoai/base/plugins/migratecmd"
-	"github.com/hanzoai/base/plugins/org"
-	"github.com/hanzoai/base/plugins/waitlist"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/osutils"
-	_ "github.com/hanzoai/plugin/gojavm" // the "js" runtime a function runs on
+	"hanzo.ai/base"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	_ "hanzo.ai/base/modules/crm" // the CRM, installable into any org's Base
+	"hanzo.ai/base/plugins/bootnode"
+	"hanzo.ai/base/plugins/calendar"
+	"hanzo.ai/base/plugins/cloudsql"
+	"hanzo.ai/base/plugins/ghupdate"
+	"hanzo.ai/base/plugins/jsvm"
+	"hanzo.ai/base/plugins/migratecmd"
+	"hanzo.ai/base/plugins/org"
+	"hanzo.ai/base/plugins/waitlist"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/osutils"
+	_ "hanzo.ai/plugin/gojavm" // the "js" runtime a function runs on
 )
 
 func main() {

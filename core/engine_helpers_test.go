@@ -3,7 +3,7 @@ package core_test
 import (
 	"strings"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // engineType spells a column type the way the app's engine does: the suite

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/hanzoai/base/tools/archive"
+	"hanzo.ai/base/tools/archive"
 )
 
 func TestCreateFailure(t *testing.T) {

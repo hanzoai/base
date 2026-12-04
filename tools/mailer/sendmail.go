@@ -8,7 +8,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/hanzoai/base/tools/hook"
+	"hanzo.ai/base/tools/hook"
 )
 
 var _ Mailer = (*Sendmail)(nil)

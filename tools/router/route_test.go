@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/hanzoai/base/tools/hook"
+	"hanzo.ai/base/tools/hook"
 )
 
 func TestRouteBindFunc(t *testing.T) {

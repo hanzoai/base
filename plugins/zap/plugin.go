@@ -3,8 +3,8 @@ package zap
 import (
 	"net/http"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/hook"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/hook"
 	luxlog "github.com/luxfi/log"
 	zaplib "github.com/luxfi/zap"
 )

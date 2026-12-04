@@ -8,9 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hanzoai/base/tools/logger"
-	"github.com/hanzoai/tasks/pkg/sdk/client"
-	"github.com/hanzoai/tasks/pkg/sdk/temporal"
+	"hanzo.ai/base/tools/logger"
+	"hanzo.ai/tasks/pkg/sdk/client"
+	"hanzo.ai/tasks/pkg/sdk/temporal"
 )
 
 // validIDPattern restricts space/org IDs to safe characters, preventing

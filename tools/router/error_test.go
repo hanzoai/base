@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/tools/router"
 )
 
 func TestNewApiErrorWithRawData(t *testing.T) {

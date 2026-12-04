@@ -13,14 +13,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hanzoai/base/tools/osutils"
+	"hanzo.ai/base/tools/osutils"
 
 	"github.com/fatih/color"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/routine"
-	uireact "github.com/hanzoai/base/ui-react"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/routine"
+	uireact "hanzo.ai/base/ui-react"
 	"golang.org/x/crypto/acme"
 	"golang.org/x/crypto/acme/autocert"
 )

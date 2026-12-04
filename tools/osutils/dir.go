@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/hanzoai/base/tools/list"
+	"hanzo.ai/base/tools/list"
 )
 
 // MoveDirContent moves the src dir content, that is not listed in the exclude list,

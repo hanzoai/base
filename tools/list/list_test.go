@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/types"
 )
 
 func TestSubtractSliceString(t *testing.T) {

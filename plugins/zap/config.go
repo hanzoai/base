@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/hanzoai/base/tools/osutils"
+	"hanzo.ai/base/tools/osutils"
 )
 
 // Config for the ZAP transport plugin.

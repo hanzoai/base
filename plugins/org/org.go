@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 const orgCacheTTL = 5 * time.Minute

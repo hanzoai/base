@@ -4,9 +4,9 @@ import (
 	"net/http"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/forms"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/forms"
+	"hanzo.ai/base/tools/router"
 )
 
 // bindSettingsApi registers the settings api endpoints.

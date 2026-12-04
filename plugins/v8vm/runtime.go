@@ -13,7 +13,7 @@ import (
 
 	v8 "rogchap.com/v8go"
 
-	"github.com/hanzoai/plugin/extruntime"
+	"hanzo.ai/plugin/extruntime"
 )
 
 // Defaults — tuned for short-lived per-request JS hooks.

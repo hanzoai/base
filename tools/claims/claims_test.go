@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/tools/claims"
+	"hanzo.ai/base/tools/claims"
 )
 
 func TestFromHeaders_CanonicalThree(t *testing.T) {

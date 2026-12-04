@@ -5,7 +5,7 @@ package core
 import (
 	"fmt"
 
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/dbx"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
 )

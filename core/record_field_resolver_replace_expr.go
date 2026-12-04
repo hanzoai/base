@@ -3,7 +3,7 @@ package core
 import (
 	"strings"
 
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/dbx"
 )
 
 var _ dbx.Expression = (*replaceWithExpression)(nil)

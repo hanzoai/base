@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/dop251/goja"
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // RegisterJSVM registers the scheduler JS bindings into a goja runtime.

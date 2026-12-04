@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // errSlotTaken signals a lost availability race inside the booking transaction.

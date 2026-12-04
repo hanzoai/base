@@ -8,12 +8,12 @@ import (
 	"strings"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/core/validators"
-	"github.com/hanzoai/base/tools/dbutils"
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/base/tools/types"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core/validators"
+	"hanzo.ai/base/tools/dbutils"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/base/tools/types"
+	"hanzo.ai/dbx"
 )
 
 var collectionNameRegex = regexp.MustCompile(`^\w+$`)

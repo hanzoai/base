@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/dbx"
 )
 
 // Base's search layer emits SQL that calls acos, cos, sin and radians — see the

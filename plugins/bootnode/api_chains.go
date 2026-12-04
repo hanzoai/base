@@ -3,7 +3,7 @@ package bootnode
 import (
 	"net/http"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // chainNetwork describes one network of a chain.

@@ -1,8 +1,8 @@
 package tasks
 
 import (
-	"github.com/hanzoai/tasks/pkg/sdk/client"
-	sdkworker "github.com/hanzoai/tasks/pkg/sdk/worker"
+	"hanzo.ai/tasks/pkg/sdk/client"
+	sdkworker "hanzo.ai/tasks/pkg/sdk/worker"
 )
 
 // Worker runs an embedded Temporal worker that polls a task queue

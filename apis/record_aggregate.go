@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/dbutils"
-	"github.com/hanzoai/base/tools/inflector"
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/dbutils"
+	"hanzo.ai/base/tools/inflector"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/dbx"
 )
 
 // whereQueryParam carries a filter written as data (see [core.CompileWhere]).

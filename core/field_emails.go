@@ -8,8 +8,8 @@ import (
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/go-ozzo/ozzo-validation/v4/is"
-	"github.com/hanzoai/base/core/validators"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/core/validators"
+	"hanzo.ai/base/tools/types"
 )
 
 func init() {

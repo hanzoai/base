@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/base/tools/security"
 )
 
 func TestRandomStringByRegex(t *testing.T) {

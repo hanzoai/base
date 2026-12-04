@@ -5,9 +5,9 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/hanzoai/base/network"
-	"github.com/hanzoai/dbx"
-	"github.com/hanzoai/sqlite"
+	"hanzo.ai/base/network"
+	"hanzo.ai/dbx"
+	"hanzo.ai/sqlite"
 )
 
 // baseNetwork is a local alias for network.Network so the BaseApp field can

@@ -1,7 +1,7 @@
 package org
 
 import (
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 const (

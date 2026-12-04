@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/plugins/bootnode/models"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/plugins/bootnode/models"
 )
 
 // handleListTeam lists the team members of the caller's project. Ports

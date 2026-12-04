@@ -1,6 +1,6 @@
 // Package base — canonical client interface for Hanzo Base.
 //
-//	import base "github.com/hanzoai/base/sdk/go"
+//	import base "hanzo.ai/base/sdk/go"
 //	var b base.Client = base.NewClient(cfg)
 
 package base

@@ -3,8 +3,8 @@ package apis
 import (
 	"context"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/types"
 )
 
 // WithRequestActor is the request's context with the writer stated, for the

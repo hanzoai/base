@@ -9,15 +9,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/forms"
-	"github.com/hanzoai/base/tools/filesystem"
-	"github.com/hanzoai/base/tools/inflector"
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/router"
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/forms"
+	"hanzo.ai/base/tools/filesystem"
+	"hanzo.ai/base/tools/inflector"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/router"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/dbx"
 )
 
 // recordsPath is where the records API hangs the routes for one collection,

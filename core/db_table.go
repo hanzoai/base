@@ -4,8 +4,8 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/hanzoai/dbx"
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/dbx"
+	"hanzo.ai/orm/dialect"
 )
 
 // LocalDatabase reports whether d keeps the database in the app's data

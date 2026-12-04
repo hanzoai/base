@@ -1,8 +1,8 @@
 package migrations
 
 import (
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/types"
 )
 
 // Saved views/filters/sorts/groups — the metadata that turns a bare record

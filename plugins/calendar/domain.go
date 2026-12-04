@@ -3,10 +3,10 @@ package calendar
 import (
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/base/tools/types"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/base/tools/types"
+	"hanzo.ai/dbx"
 )
 
 // eventType loads an active event type by its PUBLIC handle and slug. Resolution is

@@ -5,11 +5,11 @@ import (
 	"testing"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/modules"
-	_ "github.com/hanzoai/base/modules/crm"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/modules"
+	_ "hanzo.ai/base/modules/crm"
+	"hanzo.ai/base/tests"
 )
 
 // The CRM is installed into an org's own Base by that org's admin. A member is

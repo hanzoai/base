@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/tools/osutils"
+	"hanzo.ai/base/tools/osutils"
 )
 
 func TestYesNoPrompt(t *testing.T) {

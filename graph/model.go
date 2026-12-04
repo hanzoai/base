@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/inflector"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/inflector"
 )
 
 // model is one Base's collections as the graph types them: the names every

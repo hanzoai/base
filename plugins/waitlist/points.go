@@ -9,8 +9,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/dbx"
 )
 
 // award is the ONE place points change. Everything — a referral credit, a share

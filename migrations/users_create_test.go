@@ -3,11 +3,11 @@ package migrations_test
 import (
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/types"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/types"
+	"hanzo.ai/dbx"
 
-	_ "github.com/hanzoai/base/migrations"
+	_ "hanzo.ai/base/migrations"
 )
 
 // TestUsersCreateIsSuperusersOnly pins who may add a users row.

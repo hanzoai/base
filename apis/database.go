@@ -3,8 +3,8 @@ package apis
 import (
 	"net/http"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/router"
 )
 
 // bindDatabaseApi registers the database api endpoints.

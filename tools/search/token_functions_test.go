@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/orm/dialect"
 
 	"github.com/ganigeorgiev/fexpr"
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/orm/query"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/orm/query"
 )
 
 func TestTokenFunctionsGeoDistance(t *testing.T) {

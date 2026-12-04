@@ -12,11 +12,11 @@ package calendar
 import (
 	"time"
 
-	"github.com/hanzoai/base/tools/osutils"
+	"hanzo.ai/base/tools/osutils"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/router"
 )
 
 // Config controls the plugin. The booking API is opt-in.

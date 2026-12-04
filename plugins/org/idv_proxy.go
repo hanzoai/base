@@ -20,9 +20,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/router"
 )
 
 // IDVEndpoint returns the configured upstream IDV service URL, or

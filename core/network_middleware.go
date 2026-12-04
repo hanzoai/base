@@ -28,7 +28,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/hanzoai/base/network"
+	"hanzo.ai/base/network"
 	luxlog "github.com/luxfi/log"
 )
 

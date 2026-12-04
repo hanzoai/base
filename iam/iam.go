@@ -1,7 +1,7 @@
 // Package iam is the canonical import path for Hanzo IAM client types and
 // helpers. Downstream services should import:
 //
-//	import "github.com/hanzoai/base/iam"
+//	import "hanzo.ai/base/iam"
 //
 // and use iam.Client / iam.User / iam.NewClient. The implementation lives in
 // plugins/org; this package is the stable, brand-neutral surface.
@@ -11,7 +11,7 @@
 // *iam.Client.
 package iam
 
-import "github.com/hanzoai/base/plugins/org"
+import "hanzo.ai/base/plugins/org"
 
 // User is an authenticated user record from Hanzo IAM.
 type User = org.IAMUser

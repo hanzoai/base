@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
 )
 
 // A backup carries the Base it is taken on. An org's Base sits in a

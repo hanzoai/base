@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/cmd"
+	"hanzo.ai/base/cmd"
 )
 
 // stubServer returns an httptest.Server that mimics the Base API.

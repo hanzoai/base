@@ -6,9 +6,9 @@ import (
 	"strings"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/tools/dbutils"
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/tools/dbutils"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/dbx"
 )
 
 // SyncRecordTableSchema compares the two provided collections

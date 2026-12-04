@@ -7,9 +7,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/types"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/types"
+	"hanzo.ai/dbx"
 	"github.com/spf13/cast"
 )
 

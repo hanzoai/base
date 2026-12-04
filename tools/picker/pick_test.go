@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/hanzoai/base/tools/picker"
-	"github.com/hanzoai/base/tools/search"
+	"hanzo.ai/base/tools/picker"
+	"hanzo.ai/base/tools/search"
 )
 
 func TestPickFields(t *testing.T) {

@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/orm/dialect"
 
-	"github.com/hanzoai/base/tools/search"
+	"hanzo.ai/base/tools/search"
 )
 
 func TestSortFieldBuildExpr(t *testing.T) {

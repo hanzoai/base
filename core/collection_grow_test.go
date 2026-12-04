@@ -5,9 +5,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/types"
 )
 
 // docs decodes collection documents written as JSON, the way a module or an

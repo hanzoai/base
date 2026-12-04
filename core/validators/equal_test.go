@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/hanzoai/base/core/validators"
+	"hanzo.ai/base/core/validators"
 )
 
 func Equal(t *testing.T) {

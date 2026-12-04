@@ -5,9 +5,9 @@ import (
 	"database/sql/driver"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/types"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/types"
+	"hanzo.ai/dbx"
 )
 
 func init() {

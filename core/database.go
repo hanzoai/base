@@ -1,7 +1,7 @@
 package core
 
 import (
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/dbx"
 	"os"
 	"path/filepath"
 )

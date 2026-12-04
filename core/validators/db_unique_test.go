@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/core/validators"
+	"hanzo.ai/base/core/validators"
 )
 
 // The two engines word a unique violation completely differently, and there is

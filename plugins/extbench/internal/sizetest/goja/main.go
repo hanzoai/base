@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/hanzoai/plugin/gojavm"
+	"hanzo.ai/plugin/gojavm"
 )
 
 func main() { fmt.Println(gojavm.NewRuntime().Name()) }

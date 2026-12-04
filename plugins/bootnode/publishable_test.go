@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/plugins/bootnode/models"
-	"github.com/hanzoai/base/plugins/org"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/plugins/bootnode/models"
+	"hanzo.ai/base/plugins/org"
+	"hanzo.ai/base/tests"
 )
 
 // theConnection is what a route off the declared surface can hand back — a

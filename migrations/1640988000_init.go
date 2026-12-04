@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/types"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/types"
+	"hanzo.ai/dbx"
 )
 
 // Register is a short alias for `AppMigrations.Register()`

@@ -1,6 +1,6 @@
 package migrations
 
-import "github.com/hanzoai/base/core"
+import "hanzo.ai/base/core"
 
 // Superuser tokens come from IAM. Replacing the secrets a Base signs superuser
 // tokens with ends every superuser token a Base signed itself.

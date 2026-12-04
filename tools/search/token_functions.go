@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/ganigeorgiev/fexpr"
-	"github.com/hanzoai/orm/dialect"
-	"github.com/hanzoai/orm/query"
+	"hanzo.ai/orm/dialect"
+	"hanzo.ai/orm/query"
 )
 
 var TokenFunctions = map[string]func(

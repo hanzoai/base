@@ -4,9 +4,9 @@ import (
 	"net/http"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/core/validators"
-	"github.com/hanzoai/base/tools/filesystem"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/core/validators"
+	"hanzo.ai/base/tools/filesystem"
 )
 
 func backupUpload(e *core.RequestEvent) error {

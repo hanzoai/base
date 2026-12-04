@@ -12,10 +12,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/hanzoai/base/tools/filesystem"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/picker"
-	"github.com/hanzoai/base/tools/store"
+	"hanzo.ai/base/tools/filesystem"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/picker"
+	"hanzo.ai/base/tools/store"
 )
 
 var ErrUnsupportedContentType = NewBadRequestError("Unsupported Content-Type", nil)

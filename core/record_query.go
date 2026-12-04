@@ -8,12 +8,12 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/hanzoai/base/tools/dbutils"
-	"github.com/hanzoai/base/tools/inflector"
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/tools/dbutils"
+	"hanzo.ai/base/tools/inflector"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/dbx"
 )
 
 var recordProxyType = reflect.TypeOf((*RecordProxy)(nil)).Elem()

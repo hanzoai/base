@@ -9,12 +9,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hanzoai/base/tools/inflector"
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/base/tools/types"
-	"github.com/hanzoai/dbx"
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/base/tools/inflector"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/base/tools/types"
+	"hanzo.ai/dbx"
+	"hanzo.ai/orm/dialect"
 	"github.com/spf13/cast"
 )
 

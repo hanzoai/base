@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/orm/dialect"
 )
 
 // A backup is an archive of the data directory, so it is a backup of the

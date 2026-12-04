@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/orm/dialect"
-	"github.com/hanzoai/orm/query"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/orm/dialect"
+	"hanzo.ai/orm/query"
 )
 
 // multiValued resolves every field to one identifier carrying the subquery it

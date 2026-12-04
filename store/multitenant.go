@@ -39,10 +39,10 @@ import (
 	"time"
 
 	"github.com/cespare/xxhash/v2"
-	"github.com/hanzoai/base/tools/claims"
-	"github.com/hanzoai/base/tools/filesystem"
-	"github.com/hanzoai/dbx"
-	"github.com/hanzoai/sqlite"
+	"hanzo.ai/base/tools/claims"
+	"hanzo.ai/base/tools/filesystem"
+	"hanzo.ai/dbx"
+	"hanzo.ai/sqlite"
 	"github.com/luxfi/cache/bloom"
 	"github.com/luxfi/cache/lru"
 )

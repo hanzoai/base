@@ -15,12 +15,12 @@ import (
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/go-ozzo/ozzo-validation/v4/is"
-	"github.com/hanzoai/base/core/validators"
-	"github.com/hanzoai/base/tools/cron"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/mailer"
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/core/validators"
+	"hanzo.ai/base/tools/cron"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/mailer"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/base/tools/types"
 )
 
 const (

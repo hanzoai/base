@@ -3,8 +3,8 @@ package subscriptions
 import (
 	"fmt"
 
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/store"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/store"
 )
 
 // Broker defines a struct for managing subscriptions clients.

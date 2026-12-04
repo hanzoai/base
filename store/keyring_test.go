@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hanzoai/base/store"
-	"github.com/hanzoai/base/tools/filesystem"
+	"hanzo.ai/base/store"
+	"hanzo.ai/base/tools/filesystem"
 	"github.com/luxfi/age"
 )
 

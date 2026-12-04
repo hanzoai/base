@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // theConnection is what a route off the allowlist can hand back. It is a

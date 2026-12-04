@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 func collectionsImport(e *core.RequestEvent) error {

@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/dbx"
 )
 
 const StoreKeyCachedCollections = "baseAppCachedCollections"

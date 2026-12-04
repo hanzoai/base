@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/orm/dialect"
 
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/orm/query"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/orm/query"
 )
 
 func TestFilterDataBuildExpr(t *testing.T) {

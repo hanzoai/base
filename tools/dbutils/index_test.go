@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/orm/dialect"
 
-	"github.com/hanzoai/base/tools/dbutils"
+	"hanzo.ai/base/tools/dbutils"
 )
 
 func TestParseIndex(t *testing.T) {

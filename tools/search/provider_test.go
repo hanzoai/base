@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/orm/dialect"
 
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/orm/query"
-	_ "github.com/hanzoai/sqlite"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/orm/query"
+	_ "hanzo.ai/sqlite"
 )
 
 func TestNewProvider(t *testing.T) {

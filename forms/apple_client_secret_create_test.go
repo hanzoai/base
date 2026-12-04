@@ -10,8 +10,8 @@ import (
 	"testing"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/hanzoai/base/forms"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/forms"
+	"hanzo.ai/base/tests"
 )
 
 func TestAppleClientSecretCreateValidateAndSubmit(t *testing.T) {

@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/modules"
-	_ "github.com/hanzoai/base/modules/crm"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/modules"
+	_ "hanzo.ai/base/modules/crm"
+	"hanzo.ai/base/tools/types"
 )
 
 // The CRM module on either engine: it installs, its composite values store and

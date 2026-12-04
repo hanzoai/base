@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/base/tools/tokenizer"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/base/tools/tokenizer"
 )
 
 // Pick converts data into a []any, map[string]any, etc. (using json marshal->unmarshal)

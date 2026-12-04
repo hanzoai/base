@@ -28,9 +28,9 @@ import (
 	"github.com/dop251/goja_nodejs/require"
 	"github.com/fatih/color"
 	"github.com/fsnotify/fsnotify"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/plugins/jsvm/internal/types/generated"
-	"github.com/hanzoai/base/tools/template"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/plugins/jsvm/internal/types/generated"
+	"hanzo.ai/base/tools/template"
 )
 
 const typesFileName = "types.d.ts"

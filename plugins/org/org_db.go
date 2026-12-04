@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/cek"
-	"github.com/hanzoai/namespace"
+	"hanzo.ai/base/core"
+	"hanzo.ai/cek"
+	"hanzo.ai/namespace"
 )
 
 // OrgDB manages per-org AND per-user SQLite databases.

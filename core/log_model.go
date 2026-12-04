@@ -1,6 +1,6 @@
 package core
 
-import "github.com/hanzoai/base/tools/types"
+import "hanzo.ai/base/tools/types"
 
 var (
 	_ Model = (*Log)(nil)

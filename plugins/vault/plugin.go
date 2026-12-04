@@ -38,10 +38,10 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/cek"
-	"github.com/hanzoai/namespace"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/cek"
+	"hanzo.ai/namespace"
 	luxlog "github.com/luxfi/log"
 )
 

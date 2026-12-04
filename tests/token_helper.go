@@ -4,7 +4,7 @@ package tests
 import (
 	"time"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // GetUserAuthToken returns a valid auth token for a test user in the given collection.
