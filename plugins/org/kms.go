@@ -30,7 +30,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hanzoai/cek"
+	"hanzo.ai/cek"
 	"github.com/luxfi/keys"
 	"github.com/luxfi/kms/pkg/envelope"
 	"github.com/luxfi/kms/pkg/zapclient"

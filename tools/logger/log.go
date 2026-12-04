@@ -4,7 +4,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/tools/types"
 )
 
 // Log is similar to [slog.Record] bit contains the log attributes as

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/hanzoai/base/tools/hook"
+	"hanzo.ai/base/tools/hook"
 )
 
 func TestRouterGroupGroup(t *testing.T) {

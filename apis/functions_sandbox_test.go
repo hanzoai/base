@@ -9,11 +9,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/types"
-	_ "github.com/hanzoai/plugin/gojavm" // the "js" runtime a function runs on
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/types"
+	_ "hanzo.ai/plugin/gojavm" // the "js" runtime a function runs on
 )
 
 // A function starts work somewhere else, and these are the statements about

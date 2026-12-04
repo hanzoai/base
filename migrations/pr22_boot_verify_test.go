@@ -3,7 +3,7 @@ package migrations_test
 import (
 	"testing"
 
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/tests"
 )
 
 // Proves the connect/messaging/calendar migration applies at boot and that all

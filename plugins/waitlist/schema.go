@@ -8,8 +8,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/types"
 )
 
 // ensureSchema idempotently creates (and upgrades) the collections that back

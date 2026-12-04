@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
 )
 
 // TestTheLimitIsTheProcessAndReachesTenants pins whose rate limit a request is

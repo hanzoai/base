@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/tools/dbutils"
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/base/tools/dbutils"
+	"hanzo.ai/orm/dialect"
 )
 
 // The engine's spelling is the dialect's to get right, and it is tested there

@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/plugins/jsvm"
-	"github.com/hanzoai/base/tools/list"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/plugins/jsvm"
+	"hanzo.ai/base/tools/list"
 	"hanzo.ai/tygoja"
 )
 
@@ -1254,14 +1254,14 @@ func main() {
 	gen := tygoja.New(tygoja.Config{
 		Packages: map[string][]string{
 			"github.com/go-ozzo/ozzo-validation/v4":    {"Error"},
-			"github.com/hanzoai/dbx":                   {"*"},
-			"github.com/hanzoai/base/tools/security":   {"*"},
-			"github.com/hanzoai/base/tools/filesystem": {"*"},
-			"github.com/hanzoai/base/tools/template":   {"*"},
-			"github.com/hanzoai/base/apis":             {"*"},
-			"github.com/hanzoai/base/core":             {"*"},
-			"github.com/hanzoai/base/forms":            {"*"},
-			"github.com/hanzoai/base":                  {"*"},
+			"hanzo.ai/dbx":                   {"*"},
+			"hanzo.ai/base/tools/security":   {"*"},
+			"hanzo.ai/base/tools/filesystem": {"*"},
+			"hanzo.ai/base/tools/template":   {"*"},
+			"hanzo.ai/base/apis":             {"*"},
+			"hanzo.ai/base/core":             {"*"},
+			"hanzo.ai/base/forms":            {"*"},
+			"hanzo.ai/base":                  {"*"},
 			"path/filepath":                            {"*"},
 			"os":                                       {"*"},
 			"os/exec":                                  {"Command"},

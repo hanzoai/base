@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/security"
 )
 
 // redSetup boots a real Base app with the scheduling migration applied and

@@ -3,8 +3,8 @@ package migrations_test
 import (
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
 )
 
 // TestSuperuserTokensFromBeforeTheRotationStopVerifying pins what an upgrade

@@ -7,9 +7,9 @@ import (
 	"slices"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/tools/dbutils"
-	"github.com/hanzoai/base/tools/inflector"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/tools/dbutils"
+	"hanzo.ai/base/tools/inflector"
+	"hanzo.ai/dbx"
 )
 
 // CompositeField is a field whose value is one JSON object of named parts: a

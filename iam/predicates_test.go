@@ -6,7 +6,7 @@ package iam_test
 import (
 	"testing"
 
-	"github.com/hanzoai/base/iam"
+	"hanzo.ai/base/iam"
 )
 
 // The kind of a key decides what it reaches. plugins/org's key middleware admits

@@ -16,8 +16,8 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/dbx"
 )
 
 func main() {

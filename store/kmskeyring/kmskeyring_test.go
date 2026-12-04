@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/hanzoai/base/store/kmskeyring"
+	"hanzo.ai/base/store/kmskeyring"
 )
 
 // mockKMS is an in-memory SecretStore: a per-(org,name) string map that

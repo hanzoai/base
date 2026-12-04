@@ -9,10 +9,10 @@ import (
 	"strings"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/core/validators"
-	"github.com/hanzoai/base/tools/filesystem"
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/core/validators"
+	"hanzo.ai/base/tools/filesystem"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/types"
 	"github.com/spf13/cast"
 )
 

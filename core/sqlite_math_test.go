@@ -3,7 +3,7 @@ package core
 import (
 	"testing"
 
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/dbx"
 )
 
 // engineHasMathFunctions asks the linked SQLite directly, with no help from the

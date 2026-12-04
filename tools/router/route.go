@@ -1,6 +1,6 @@
 package router
 
-import "github.com/hanzoai/base/tools/hook"
+import "hanzo.ai/base/tools/hook"
 
 type Route[T hook.Resolver] struct {
 	excludedMiddlewares map[string]struct{}

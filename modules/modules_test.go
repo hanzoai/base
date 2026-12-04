@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/hanzoai/base/modules"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/modules"
+	"hanzo.ai/base/tests"
 )
 
 func TestRegisterGetList(t *testing.T) {

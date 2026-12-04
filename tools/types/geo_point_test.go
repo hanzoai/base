@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/tools/types"
 )
 
 func TestGeoPointAsMap(t *testing.T) {

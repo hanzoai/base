@@ -10,11 +10,11 @@ import (
 	"os"
 	"sync"
 
-	"github.com/hanzoai/authz"
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/dbx"
-	"github.com/hanzoai/sqlite"
+	"hanzo.ai/authz"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/dbx"
+	"hanzo.ai/sqlite"
 )
 
 // encrypted returns how to open an org's Base with the org's own key, or nil to

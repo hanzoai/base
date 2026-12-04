@@ -4,7 +4,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/hanzoai/base/tools/mailer"
+	"hanzo.ai/base/tools/mailer"
 )
 
 var _ mailer.Mailer = (*TestMailer)(nil)

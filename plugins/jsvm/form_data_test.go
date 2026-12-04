@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/tools/filesystem"
-	"github.com/hanzoai/base/tools/list"
+	"hanzo.ai/base/tools/filesystem"
+	"hanzo.ai/base/tools/list"
 )
 
 func TestFormDataAppendAndSet(t *testing.T) {

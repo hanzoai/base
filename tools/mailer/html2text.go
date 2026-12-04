@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/hanzoai/base/tools/list"
+	"hanzo.ai/base/tools/list"
 	"golang.org/x/net/html"
 )
 

@@ -3,10 +3,10 @@ package main
 import (
 	"fmt"
 
-	"github.com/hanzoai/base/plugins/v8vm"
-	"github.com/hanzoai/plugin/extruntime"
-	"github.com/hanzoai/plugin/gojavm"
-	"github.com/hanzoai/plugin/wasmvm"
+	"hanzo.ai/base/plugins/v8vm"
+	"hanzo.ai/plugin/extruntime"
+	"hanzo.ai/plugin/gojavm"
+	"hanzo.ai/plugin/wasmvm"
 )
 
 func main() {

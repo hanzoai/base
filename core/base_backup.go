@@ -11,13 +11,13 @@ import (
 	"sort"
 	"time"
 
-	"github.com/hanzoai/base/tools/archive"
-	"github.com/hanzoai/base/tools/filesystem"
-	"github.com/hanzoai/base/tools/inflector"
-	"github.com/hanzoai/base/tools/osutils"
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/base/tools/types"
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/base/tools/archive"
+	"hanzo.ai/base/tools/filesystem"
+	"hanzo.ai/base/tools/inflector"
+	"hanzo.ai/base/tools/osutils"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/base/tools/types"
+	"hanzo.ai/orm/dialect"
 )
 
 const (

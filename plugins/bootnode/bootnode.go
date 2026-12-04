@@ -17,15 +17,15 @@
 package bootnode
 
 import (
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/iam"
-	"github.com/hanzoai/base/plugins/bootnode/auth"
-	"github.com/hanzoai/base/plugins/bootnode/kube"
-	"github.com/hanzoai/base/plugins/bootnode/models"
-	"github.com/hanzoai/base/plugins/commerce"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/iam"
+	"hanzo.ai/base/plugins/bootnode/auth"
+	"hanzo.ai/base/plugins/bootnode/kube"
+	"hanzo.ai/base/plugins/bootnode/models"
+	"hanzo.ai/base/plugins/commerce"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/router"
 	luxlog "github.com/luxfi/log"
 )
 

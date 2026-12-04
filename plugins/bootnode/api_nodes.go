@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/plugins/bootnode/kube"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/plugins/bootnode/kube"
 )
 
 // nodePresets maps a simple-mode preset to a fleet configuration. The Go port

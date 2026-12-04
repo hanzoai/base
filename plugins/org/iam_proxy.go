@@ -17,10 +17,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/claims"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/claims"
+	"hanzo.ai/base/tools/router"
 )
 
 // registerIAMProxy mounts /v1/iam/{path...} forwarding to IAM_ENDPOINT.

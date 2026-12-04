@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/tools/inflector"
+	"hanzo.ai/base/tools/inflector"
 )
 
 // SafeErrorItem defines a common error interface for a printable public safe error.

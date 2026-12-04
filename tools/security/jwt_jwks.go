@@ -16,7 +16,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/sync/singleflight"
 
-	"github.com/hanzoai/base/tools/cache"
+	"hanzo.ai/base/tools/cache"
 )
 
 // JWK represents a JSON Web Key (RSA only, which covers RS256/RS384/RS512).

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/base/tools/security"
 )
 
 func TestS256Challenge(t *testing.T) {

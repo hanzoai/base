@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
 )
 
 func TestInternalRequestValidate(t *testing.T) {

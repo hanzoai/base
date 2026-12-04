@@ -4,7 +4,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/hanzoai/base/tools/routine"
+	"hanzo.ai/base/tools/routine"
 )
 
 func TestFireAndForget(t *testing.T) {

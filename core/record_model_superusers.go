@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/router"
 )
 
 const CollectionNameSuperusers = "_superusers"

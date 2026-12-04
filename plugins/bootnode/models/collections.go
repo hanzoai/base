@@ -21,8 +21,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/types"
 )
 
 // Collection names. One prefix, one convention.

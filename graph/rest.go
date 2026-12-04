@@ -12,8 +12,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hanzoai/base/apis"
-	"github.com/zap-proto/zip"
+	"hanzo.ai/base/apis"
+	"zap-proto.io/zip"
 )
 
 // callsMost is how many requests one root field may make of the Base. A record

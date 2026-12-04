@@ -23,9 +23,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/inflector"
-	"github.com/hanzoai/base/tools/osutils"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/inflector"
+	"hanzo.ai/base/tools/osutils"
 	"github.com/spf13/cobra"
 )
 

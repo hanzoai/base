@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/tests"
 )
 
 // wantRange asserts the Content-Range a scenario should answer with. The count

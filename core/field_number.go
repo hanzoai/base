@@ -6,7 +6,7 @@ import (
 	"math"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/core/validators"
+	"hanzo.ai/base/core/validators"
 	"github.com/spf13/cast"
 )
 

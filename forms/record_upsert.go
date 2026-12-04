@@ -7,10 +7,10 @@ import (
 	"slices"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/core/validators"
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/core/validators"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/dbx"
 )
 
 const (

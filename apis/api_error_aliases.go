@@ -1,6 +1,6 @@
 package apis
 
-import "github.com/hanzoai/base/tools/router"
+import "hanzo.ai/base/tools/router"
 
 // ApiError aliases to minimize the breaking changes with earlier versions
 // and for consistency with the JSVM binds.

@@ -11,11 +11,11 @@ import (
 
 	_ "unsafe"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/logger"
-	"github.com/hanzoai/base/tools/mailer"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/logger"
+	"hanzo.ai/base/tools/mailer"
+	"hanzo.ai/dbx"
 )
 
 func TestNewBaseApp(t *testing.T) {

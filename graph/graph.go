@@ -32,9 +32,9 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/zap-proto/zip"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"zap-proto.io/zip"
 )
 
 // prefix begins every type name, so a host composing this schema into a larger

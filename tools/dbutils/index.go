@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/hanzoai/base/tools/tokenizer"
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/base/tools/tokenizer"
+	"hanzo.ai/orm/dialect"
 )
 
 var (

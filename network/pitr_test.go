@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	_ "github.com/hanzoai/sqlite"
+	_ "hanzo.ai/sqlite"
 )
 
 // TestPITRRestore smoke-tests the hack/pitr-restore CLI by writing

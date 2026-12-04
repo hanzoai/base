@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/types"
-	_ "github.com/hanzoai/plugin/gojavm" // the "js" runtime a function runs on
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/types"
+	_ "hanzo.ai/plugin/gojavm" // the "js" runtime a function runs on
 )
 
 // notes is a collection whose rows belong to whoever wrote them, which is the

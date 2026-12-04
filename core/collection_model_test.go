@@ -10,12 +10,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/dbutils"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/types"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/dbutils"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/types"
+	"hanzo.ai/dbx"
 )
 
 func TestNewCollection(t *testing.T) {

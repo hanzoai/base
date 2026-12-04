@@ -1,7 +1,7 @@
 package dbutils
 
 import (
-	"github.com/hanzoai/orm/dialect"
+	"hanzo.ai/orm/dialect"
 )
 
 // The helpers here take a column name and hand the engine's spelling back with

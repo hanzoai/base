@@ -14,14 +14,14 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/graph"
-	"github.com/hanzoai/base/modules"
-	"github.com/hanzoai/base/modules/crm"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/types"
-	"github.com/zap-proto/zip"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/graph"
+	"hanzo.ai/base/modules"
+	"hanzo.ai/base/modules/crm"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/types"
+	"zap-proto.io/zip"
 )
 
 // fx is one org's Base with the CRM installed and served the way a host serves

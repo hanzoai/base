@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
 )
 
 func TestRunInTransaction(t *testing.T) {

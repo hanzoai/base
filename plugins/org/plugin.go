@@ -31,11 +31,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/router"
-	"github.com/hanzoai/sqlite"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/router"
+	"hanzo.ai/sqlite"
 )
 
 // apiKeyAuthId names the middleware that resolves an IAM key, so that a route

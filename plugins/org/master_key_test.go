@@ -11,11 +11,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/authz"
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/sqlite"
+	"hanzo.ai/authz"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/sqlite"
 )
 
 // testMasterKey is a master key the way KMS holds one: 32 bytes, base64.

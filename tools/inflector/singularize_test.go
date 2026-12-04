@@ -3,7 +3,7 @@ package inflector_test
 import (
 	"testing"
 
-	"github.com/hanzoai/base/tools/inflector"
+	"hanzo.ai/base/tools/inflector"
 )
 
 func TestSingularize(t *testing.T) {

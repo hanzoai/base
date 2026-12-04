@@ -41,7 +41,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/sqlite"
+	"hanzo.ai/sqlite"
 )
 
 const benchWaitlist = "launch"

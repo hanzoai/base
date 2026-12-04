@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 func TestNewFieldsList(t *testing.T) {

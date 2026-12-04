@@ -5,10 +5,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/cron"
-	"github.com/hanzoai/base/tools/router"
-	"github.com/hanzoai/base/tools/routine"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/cron"
+	"hanzo.ai/base/tools/router"
+	"hanzo.ai/base/tools/routine"
 )
 
 // bindCronApi registers the crons api endpoint.

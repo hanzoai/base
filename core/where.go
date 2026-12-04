@@ -11,9 +11,9 @@ import (
 	"time"
 	_ "time/tzdata" // a where clause names its time zone, and an image may carry no zoneinfo
 
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/base/tools/types"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/base/tools/types"
+	"hanzo.ai/dbx"
 )
 
 // A where clause is a filter written as data rather than as text: what a saved

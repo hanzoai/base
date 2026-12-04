@@ -18,7 +18,7 @@ import (
 	"testing"
 
 	"github.com/gabriel-vasile/mimetype"
-	"github.com/hanzoai/base/tools/filesystem"
+	"hanzo.ai/base/tools/filesystem"
 )
 
 func TestFileSystemExists(t *testing.T) {

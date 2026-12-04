@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/dbx"
 )
 
 // automigrateOnCollectionChange handles the automigration snapshot

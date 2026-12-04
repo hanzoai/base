@@ -28,10 +28,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/router"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/router"
+	"hanzo.ai/dbx"
 )
 
 // Config defines the configuration for the Cloud SQL plugin.

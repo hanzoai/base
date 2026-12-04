@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	"github.com/hanzoai/base/tools/osutils"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/tools/osutils"
+	"hanzo.ai/dbx"
 	"github.com/spf13/cast"
 )
 

@@ -39,7 +39,7 @@ import (
 	"time"
 
 	"github.com/hanzoai/ltx"
-	"github.com/hanzoai/replicate"
+	"hanzo.ai/replicate"
 	"github.com/luxfi/age"
 )
 

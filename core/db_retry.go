@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/dbx"
 )
 
 // default retries intervals (in ms)

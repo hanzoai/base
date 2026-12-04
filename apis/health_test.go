@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/tests"
 )
 
 func TestHealthAPI(t *testing.T) {

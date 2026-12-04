@@ -8,7 +8,7 @@ import (
 	"sort"
 	"testing"
 
-	server "github.com/hanzoai/tasks/pkg/tasks"
+	server "hanzo.ai/tasks/pkg/tasks"
 )
 
 // TestHTTPSpeaksTasks runs the client's HTTP transport against the Hanzo Tasks

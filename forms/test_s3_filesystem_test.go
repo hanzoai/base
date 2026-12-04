@@ -4,8 +4,8 @@ import (
 	"testing"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/forms"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/forms"
+	"hanzo.ai/base/tests"
 )
 
 func TestS3FilesystemValidate(t *testing.T) {

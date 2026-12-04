@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/tools/subscriptions"
+	"hanzo.ai/base/tools/subscriptions"
 )
 
 func TestNewDefaultClient(t *testing.T) {

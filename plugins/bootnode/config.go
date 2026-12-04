@@ -4,7 +4,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/hanzoai/base/tools/osutils"
+	"hanzo.ai/base/tools/osutils"
 )
 
 // Config is the bootnode plugin configuration. It ports the environment-driven

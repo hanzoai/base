@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/hanzoai/cek"
-	"github.com/hanzoai/namespace"
+	"hanzo.ai/cek"
+	"hanzo.ai/namespace"
 )
 
 // OrgStorage manages per-org and per-user S3 bucket isolation.

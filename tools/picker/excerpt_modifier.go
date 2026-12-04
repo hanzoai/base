@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/hanzoai/base/tools/list"
+	"hanzo.ai/base/tools/list"
 	"github.com/spf13/cast"
 	"golang.org/x/net/html"
 )

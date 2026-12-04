@@ -6,7 +6,7 @@ import (
 	"net/mail"
 
 	"github.com/gabriel-vasile/mimetype"
-	"github.com/hanzoai/base/tools/hook"
+	"hanzo.ai/base/tools/hook"
 )
 
 // Message defines a generic email message struct.

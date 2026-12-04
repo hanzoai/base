@@ -3,7 +3,7 @@ package migrations
 import (
 	"fmt"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 func init() {

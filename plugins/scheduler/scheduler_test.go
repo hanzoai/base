@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/types"
 )
 
 func TestEnsureCollection(t *testing.T) {

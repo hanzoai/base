@@ -5,10 +5,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/claims"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/claims"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/security"
 )
 
 // grantTTL is how long a grant is good for. It is minted immediately before the

@@ -6,10 +6,10 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/router"
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/router"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/dbx"
 )
 
 const (

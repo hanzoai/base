@@ -6,8 +6,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/hanzoai/base/tools/inflector"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/tools/inflector"
+	"hanzo.ai/base/tools/router"
 )
 
 // Common request store keys used by the middlewares and api handlers.

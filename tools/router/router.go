@@ -9,7 +9,7 @@ import (
 	"net"
 	"net/http"
 
-	"github.com/hanzoai/base/tools/hook"
+	"hanzo.ai/base/tools/hook"
 )
 
 type EventCleanupFunc func()

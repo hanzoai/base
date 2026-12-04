@@ -10,14 +10,14 @@ import (
 	"time"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/picker"
-	"github.com/hanzoai/base/tools/router"
-	"github.com/hanzoai/base/tools/routine"
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/base/tools/subscriptions"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/picker"
+	"hanzo.ai/base/tools/router"
+	"hanzo.ai/base/tools/routine"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/base/tools/subscriptions"
+	"hanzo.ai/dbx"
 	"golang.org/x/sync/errgroup"
 )
 

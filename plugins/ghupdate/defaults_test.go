@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/tests"
 	"github.com/spf13/cobra"
 )
 

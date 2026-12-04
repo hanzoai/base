@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/hanzoai/plugin/wasmvm"
+	"hanzo.ai/plugin/wasmvm"
 )
 
 func main() { fmt.Println(wasmvm.NewRuntime().Name()) }

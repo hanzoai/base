@@ -3,8 +3,8 @@ package calendar
 import (
 	"os"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/dbx"
 )
 
 // seedHost idempotently ensures a bookable host exists when CALENDAR_SEED_HANDLE

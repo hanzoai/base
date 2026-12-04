@@ -25,7 +25,7 @@ import (
 	"time"
 
 	"github.com/valyala/fasthttp"
-	zaphttp "github.com/zap-proto/http"
+	zaphttp "zap-proto.io/http"
 )
 
 // resolveIAM turns a configured endpoint into the base URL requests are built

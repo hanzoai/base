@@ -3,9 +3,9 @@ package migrations_test
 import (
 	"testing"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 
-	_ "github.com/hanzoai/base/migrations"
+	_ "hanzo.ai/base/migrations"
 )
 
 var viewMetadata = []string{"_views", "_view_fields", "_view_filters", "_view_sorts", "_view_groups"}

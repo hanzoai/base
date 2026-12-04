@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/router"
 )
 
 // declared are the routes a publishable credential may reach. It starts empty:

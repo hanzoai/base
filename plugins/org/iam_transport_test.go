@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // serveIAM stands up a zip app on a unix socket with no scheme, which is ZAP —

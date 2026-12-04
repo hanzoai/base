@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/tasks/pkg/sdk/client"
+	"hanzo.ai/base/core"
+	"hanzo.ai/tasks/pkg/sdk/client"
 )
 
 // TestTasksEmbed boots a BaseApp with TASKS_EMBED=true and verifies the

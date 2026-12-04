@@ -5,8 +5,8 @@ import (
 	"encoding/hex"
 	"testing"
 
-	"github.com/hanzoai/cek"
-	"github.com/hanzoai/namespace"
+	"hanzo.ai/cek"
+	"hanzo.ai/namespace"
 )
 
 // testMaster is the master key testOrgDB installs. cek requires exactly 32

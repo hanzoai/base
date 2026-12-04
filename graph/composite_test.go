@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // Every composite field type's parts are the graph's, in the field's order, and

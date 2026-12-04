@@ -3,7 +3,7 @@ package org
 import (
 	"testing"
 
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/tests"
 )
 
 // A Base looks after itself. The periodic checkpoint and the log cleanup are

@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/mailer"
-	"github.com/hanzoai/base/tools/router"
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/base/tools/subscriptions"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/mailer"
+	"hanzo.ai/base/tools/router"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/base/tools/subscriptions"
 	"golang.org/x/crypto/acme/autocert"
 )
 

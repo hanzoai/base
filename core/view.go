@@ -7,11 +7,11 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/hanzoai/base/tools/dbutils"
-	"github.com/hanzoai/base/tools/inflector"
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/base/tools/tokenizer"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/tools/dbutils"
+	"hanzo.ai/base/tools/inflector"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/base/tools/tokenizer"
+	"hanzo.ai/dbx"
 )
 
 // DeleteView drops the specified view name.

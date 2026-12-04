@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/tools/types"
 )
 
 // note: used primarily for the tests

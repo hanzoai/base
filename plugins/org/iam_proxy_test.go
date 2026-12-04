@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/tests"
 )
 
 // TestIAMProxyKeepsThePath asserts the ADDRESS the proxy asks the issuer for.

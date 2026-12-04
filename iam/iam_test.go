@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/iam"
+	"hanzo.ai/base/iam"
 )
 
 // startFakeIAM spins up a minimal httptest server that emulates the IAM

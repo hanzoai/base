@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/hanzoai/base/tools/filesystem/internal/s3blob/s3"
-	"github.com/hanzoai/base/tools/filesystem/internal/s3blob/s3/tests"
+	"hanzo.ai/base/tools/filesystem/internal/s3blob/s3"
+	"hanzo.ai/base/tools/filesystem/internal/s3blob/s3/tests"
 )
 
 func TestS3DeleteObject(t *testing.T) {

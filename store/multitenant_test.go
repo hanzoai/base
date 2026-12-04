@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/store"
-	"github.com/hanzoai/base/tools/claims"
-	"github.com/hanzoai/base/tools/filesystem"
+	"hanzo.ai/base/store"
+	"hanzo.ai/base/tools/claims"
+	"hanzo.ai/base/tools/filesystem"
 )
 
 // newTestStore constructs a store backed by a fileblob bucket in a temp

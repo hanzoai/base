@@ -6,8 +6,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/hanzoai/base/tools/inflector"
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/base/tools/inflector"
+	"hanzo.ai/base/tools/security"
 	"github.com/spf13/cast"
 )
 

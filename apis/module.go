@@ -4,9 +4,9 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/modules"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/modules"
+	"hanzo.ai/base/tools/router"
 	"github.com/spf13/cast"
 )
 

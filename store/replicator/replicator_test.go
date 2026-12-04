@@ -9,10 +9,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hanzoai/base/store/encreplica"
-	"github.com/hanzoai/base/store/replicator"
-	"github.com/hanzoai/replicate"
-	"github.com/hanzoai/sqlite"
+	"hanzo.ai/base/store/encreplica"
+	"hanzo.ai/base/store/replicator"
+	"hanzo.ai/replicate"
+	"hanzo.ai/sqlite"
 	"github.com/luxfi/age"
 )
 

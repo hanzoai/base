@@ -14,10 +14,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/router"
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/plugin/extruntime"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/router"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/plugin/extruntime"
 )
 
 // Functions: code a Base keeps, run inside that Base, under the authority of

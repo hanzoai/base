@@ -27,7 +27,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hanzoai/base/tools/osutils"
+	"hanzo.ai/base/tools/osutils"
 )
 
 const (

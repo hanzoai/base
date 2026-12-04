@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/hanzoai/base/tools/search"
-	"github.com/hanzoai/orm/query"
+	"hanzo.ai/base/tools/search"
+	"hanzo.ai/orm/query"
 )
 
 func TestMultiMatchSubqueryBuild(t *testing.T) {

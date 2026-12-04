@@ -5,7 +5,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/dbx"
 )
 
 var _ dbx.Builder = (*dualDBBuilder)(nil)

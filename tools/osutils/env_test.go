@@ -3,7 +3,7 @@ package osutils_test
 import (
 	"testing"
 
-	"github.com/hanzoai/base/tools/osutils"
+	"hanzo.ai/base/tools/osutils"
 )
 
 func TestBool(t *testing.T) {

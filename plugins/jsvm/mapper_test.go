@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/hanzoai/base/plugins/jsvm"
+	"hanzo.ai/base/plugins/jsvm"
 )
 
 func TestFieldMapper(t *testing.T) {

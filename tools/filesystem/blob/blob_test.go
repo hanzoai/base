@@ -6,8 +6,8 @@ import (
 	"io"
 	"testing"
 
-	"github.com/hanzoai/base/tools/filesystem/blob"
-	"github.com/hanzoai/base/tools/filesystem/internal/fileblob"
+	"hanzo.ai/base/tools/filesystem/blob"
+	"hanzo.ai/base/tools/filesystem/internal/fileblob"
 )
 
 func newBucket(t *testing.T) *blob.Bucket {

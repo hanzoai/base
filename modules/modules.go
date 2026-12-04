@@ -15,7 +15,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // ErrUnknownModule is returned for a module nothing registered.

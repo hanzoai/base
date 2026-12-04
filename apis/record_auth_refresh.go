@@ -1,8 +1,8 @@
 package apis
 
 import (
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/security"
 	"github.com/spf13/cast"
 )
 

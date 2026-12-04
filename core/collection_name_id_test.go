@@ -3,8 +3,8 @@ package core_test
 import (
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
 )
 
 // A collection may be created with its id set to its own name — NewBaseCollection

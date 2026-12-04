@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/modules"
-	"github.com/hanzoai/base/modules/crm"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/modules"
+	"hanzo.ai/base/modules/crm"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/types"
 )
 
 var collections = []string{

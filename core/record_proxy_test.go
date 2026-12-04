@@ -3,7 +3,7 @@ package core_test
 import (
 	"testing"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 func TestBaseRecordProxy(t *testing.T) {

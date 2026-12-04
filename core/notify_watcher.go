@@ -9,8 +9,8 @@ import (
 
 	"github.com/fatih/color"
 	"github.com/fsnotify/fsnotify"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/security"
 )
 
 const systemHookIdNotifyWatcher = "__hzNotifyWatcherSystemHook__"

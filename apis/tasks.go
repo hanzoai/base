@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/plugins/tasks"
-	"github.com/hanzoai/base/tools/router"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/plugins/tasks"
+	"hanzo.ai/base/tools/router"
 )
 
 // bindTasksApi registers the tasks API endpoints.

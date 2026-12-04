@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hanzoai/base/tools/security"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/tools/security"
+	"hanzo.ai/base/tools/types"
 )
 
 type Param struct {

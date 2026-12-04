@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/filesystem"
-	"github.com/hanzoai/base/tools/hook"
-	"github.com/hanzoai/base/tools/types"
-	"github.com/hanzoai/dbx"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/filesystem"
+	"hanzo.ai/base/tools/hook"
+	"hanzo.ai/base/tools/types"
+	"hanzo.ai/dbx"
 	"github.com/spf13/cast"
 )
 

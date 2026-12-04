@@ -3,7 +3,7 @@ package migrations
 import (
 	"fmt"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 )
 
 // The hourly log rollup used to bucket its instants with a calendar function,

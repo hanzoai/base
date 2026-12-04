@@ -26,7 +26,7 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/hanzoai/plugin/extruntime"
+	"hanzo.ai/plugin/extruntime"
 	"go.starlark.net/syntax"
 )
 

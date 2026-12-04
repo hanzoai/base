@@ -1,6 +1,6 @@
 package migrations
 
-import "github.com/hanzoai/base/core"
+import "hanzo.ai/base/core"
 
 // Per-org identity: expose the caller's IAM org on the auth record so
 // collection rules can scope by base (`@request.auth.org_id = org`).

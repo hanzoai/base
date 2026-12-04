@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // where turns a filter argument into a where clause over c (core.CompileWhere's

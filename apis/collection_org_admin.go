@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/hanzoai/base/core"
+	"hanzo.ai/base/core"
 	"github.com/spf13/cast"
 )
 

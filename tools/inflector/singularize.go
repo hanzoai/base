@@ -3,7 +3,7 @@ package inflector
 import (
 	"regexp"
 
-	"github.com/hanzoai/base/tools/store"
+	"hanzo.ai/base/tools/store"
 )
 
 var compiledPatterns = store.New[string, *regexp.Regexp](nil)

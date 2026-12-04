@@ -8,7 +8,7 @@ import (
 	"sync"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/tools/types"
 )
 
 var _ slog.Handler = (*BatchHandler)(nil)

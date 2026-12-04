@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/plugins/migratecmd"
-	"github.com/hanzoai/base/tests"
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/plugins/migratecmd"
+	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/types"
 )
 
 func TestAutomigrateCollectionCreate(t *testing.T) {
@@ -141,8 +141,8 @@ package _test_migrations
 import (
 	"encoding/json"
 
-	"github.com/hanzoai/base/core"
-	m "github.com/hanzoai/base/migrations"
+	"hanzo.ai/base/core"
+	m "hanzo.ai/base/migrations"
 )
 
 func init() {
@@ -467,8 +467,8 @@ package _test_migrations
 import (
 	"encoding/json"
 
-	"github.com/hanzoai/base/core"
-	m "github.com/hanzoai/base/migrations"
+	"hanzo.ai/base/core"
+	m "hanzo.ai/base/migrations"
 )
 
 func init() {
@@ -793,8 +793,8 @@ package _test_migrations
 import (
 	"encoding/json"
 
-	"github.com/hanzoai/base/core"
-	m "github.com/hanzoai/base/migrations"
+	"hanzo.ai/base/core"
+	m "hanzo.ai/base/migrations"
 )
 
 func init() {

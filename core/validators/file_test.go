@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/core/validators"
-	"github.com/hanzoai/base/tools/filesystem"
+	"hanzo.ai/base/core/validators"
+	"hanzo.ai/base/tools/filesystem"
 )
 
 func TestUploadedFileSize(t *testing.T) {

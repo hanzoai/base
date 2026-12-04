@@ -3,7 +3,7 @@ package types_test
 import (
 	"testing"
 
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/tools/types"
 )
 
 func TestPointer(t *testing.T) {

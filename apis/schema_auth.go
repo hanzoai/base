@@ -3,8 +3,8 @@ package apis
 import (
 	"strings"
 
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/tools/hook"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/tools/hook"
 )
 
 // DefaultRequireSchemaAuthMiddlewareId names the middleware that admits a

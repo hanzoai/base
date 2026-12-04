@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hanzoai/base/tools/subscriptions"
+	"hanzo.ai/base/tools/subscriptions"
 )
 
 func TestMessageWrite(t *testing.T) {

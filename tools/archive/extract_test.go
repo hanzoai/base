@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hanzoai/base/tools/archive"
+	"hanzo.ai/base/tools/archive"
 )
 
 func TestExtractFailure(t *testing.T) {

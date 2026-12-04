@@ -3,7 +3,7 @@ package core
 import (
 	"context"
 
-	"github.com/hanzoai/base/tools/types"
+	"hanzo.ai/base/tools/types"
 )
 
 // Where a write came from. A request a person makes is manual, an org's own key

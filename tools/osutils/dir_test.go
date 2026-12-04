@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hanzoai/base/tools/list"
-	"github.com/hanzoai/base/tools/osutils"
-	"github.com/hanzoai/base/tools/security"
+	"hanzo.ai/base/tools/list"
+	"hanzo.ai/base/tools/osutils"
+	"hanzo.ai/base/tools/security"
 )
 
 func TestMoveDirContent(t *testing.T) {

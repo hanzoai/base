@@ -49,7 +49,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hanzoai/base/tools/filesystem/blob"
+	"hanzo.ai/base/tools/filesystem/blob"
 )
 
 const defaultPageSize = 1000

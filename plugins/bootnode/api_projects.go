@@ -4,10 +4,10 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/hanzoai/base/apis"
-	"github.com/hanzoai/base/core"
-	"github.com/hanzoai/base/plugins/bootnode/auth"
-	"github.com/hanzoai/base/plugins/bootnode/models"
+	"hanzo.ai/base/apis"
+	"hanzo.ai/base/core"
+	"hanzo.ai/base/plugins/bootnode/auth"
+	"hanzo.ai/base/plugins/bootnode/models"
 )
 
 // handleCreateProject creates a project owned by the authenticated IAM user and

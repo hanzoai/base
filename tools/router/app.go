@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // BuildApp constructs a zip [zip.App] from the current router configurations,

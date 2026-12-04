@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/hanzoai/base/store/encreplica"
+	"hanzo.ai/base/store/encreplica"
 	"github.com/luxfi/age"
 )
 
