@@ -62,6 +62,29 @@ The startup output has two stale lines. The Dashboard address answers only when
 `BASE_ENABLE_ADMIN_UI=1` is set, and the hint to run `superuser upsert` names a
 command that was removed. Superusers come from IAM.
 
+## Test encrypted WAL recovery
+
+On Linux, use the Go version in `go.mod`, a C compiler, and a SQLCipher
+development package with URI filename support. The C driver links with
+`-lsqlite3`. If your package exposes SQLCipher only as `libsqlcipher.so`,
+point `libsqlite3.so` to it in a local linker directory and add that directory
+first in `CGO_LDFLAGS`. The test requires access to the Go modules pinned in
+`go.mod`.
+
+```sh
+export CGO_ENABLED=1
+export CGO_CFLAGS="-DSQLITE_HAS_CODEC -DSQLITE_USE_URI=1 $(pkg-config --cflags sqlcipher)"
+export CGO_LDFLAGS="-L/path/to/local/linker-directory $(pkg-config --libs sqlcipher)"
+go test -race -tags 'libsqlite3 sqlite_fts5' \
+  ./core -run '^TestSQLCipherWALRecovery$' -count=3 -v
+```
+
+On Linux with CGO enabled, the regular test suite includes this test. It skips
+when the SQLCipher codec is unavailable. With SQLCipher linked, it creates a
+Base collection, runs concurrent reads and writes, kills the writer, and checks
+that only the original key can reopen the database and recover every committed
+record.
+
 ## Use it as a Go library
 
 In an empty directory, save this as `main.go`:
