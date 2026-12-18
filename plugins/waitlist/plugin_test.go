@@ -11,7 +11,7 @@ import (
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tests"
 	"hanzo.ai/base/tools/types"
-	luxlog "github.com/luxfi/log"
+	luxlog "lux.network/log"
 )
 
 func TestRefCodeUniqueness(t *testing.T) {

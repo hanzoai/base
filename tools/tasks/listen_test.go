@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/zap"
+	"lux.network/zap"
 )
 
 // TestZAPClientListensNowhere connects the client to a Tasks server and asks

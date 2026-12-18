@@ -179,7 +179,7 @@ func appendU64(b []byte, v uint64) []byte {
 
 // HookRegisterer is the narrow surface we need to install a commit hook:
 // RegisterCommitHook(func() int32). In production core/base_network.go supplies
-// it by adapting a raw driver connection through github.com/hanzoai/sqlite's
+// it by adapting a raw driver connection through hanzo.ai/sqlite's
 // CommitHookRegisterer (which hides whether the pure-Go or hanzoai/sqlcipher backend is
 // active); tests supply a fake. Keeping this interface here keeps the network
 // package decoupled from any concrete SQLite driver type.
@@ -222,7 +222,7 @@ func (w *shardWriter) buildFrame() (Frame, error) {
 
 // InstallWALHook installs the commit hook on a raw SQLite conn for the given
 // shard. rawConn must implement HookRegisterer — in production the
-// core/base_network.go adapter over github.com/hanzoai/sqlite, in tests a fake.
+// core/base_network.go adapter over hanzo.ai/sqlite, in tests a fake.
 // A no-op source is used unless one has been registered via SetWALSource —
 // SQLite-delta capture is a separate agent's scope.
 //

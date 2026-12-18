@@ -48,7 +48,7 @@ func TestDefaultsPointAtThisProject(t *testing.T) {
 		t.Fatal("the update command made no request — this test observed nothing")
 	}
 	if !strings.Contains(rec.url, "/repos/hanzoai/base/") {
-		t.Fatalf("a stock binary asks %q — it must address github.com/hanzoai/base", rec.url)
+		t.Fatalf("a stock binary asks %q — it must address hanzo.ai/base", rec.url)
 	}
 	if strings.Contains(rec.url, "/repos/base/base/") {
 		t.Fatalf("a stock binary asks %q — github.com/base/base is not this project", rec.url)

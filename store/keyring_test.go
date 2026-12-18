@@ -10,7 +10,7 @@ import (
 
 	"hanzo.ai/base/store"
 	"hanzo.ai/base/tools/filesystem"
-	"github.com/luxfi/age"
+	"lux.network/age"
 )
 
 // sidecarSuffix mirrors the unexported store constant — the on-disk contract

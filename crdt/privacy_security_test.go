@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/luxfi/age"
+	"lux.network/age"
 )
 
 // A document configured with age privacy accepts only envelopes whose tag says

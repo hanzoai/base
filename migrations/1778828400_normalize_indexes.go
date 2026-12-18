@@ -9,7 +9,7 @@ import (
 	"hanzo.ai/dbx"
 )
 
-// see https://github.com/hanzoai/base/issues/7689
+// see https://hanzo.ai/base/issues/7689
 func init() {
 	core.SystemMigrations.Register(func(txApp core.App) error {
 		collections, err := txApp.FindAllCollections()

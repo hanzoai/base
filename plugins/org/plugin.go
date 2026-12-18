@@ -137,7 +137,7 @@ func Register(app core.App, config Config) error {
 	if masterKey != "" && !sqlite.CodecLinked() {
 		return errors.New("platform: a master key is configured and this build has no SQLCipher codec " +
 			"linked; the pure-Go codec gives each handle a private copy of a file, which a Base cannot " +
-			"run on — build with SQLCipher (github.com/hanzoai/sqlite)")
+			"run on — build with SQLCipher (hanzo.ai/sqlite)")
 	}
 	if masterKey == "" {
 		app.Logger().Warn("org Bases are not encrypted: no master key", "coordinate", masterKeyPath)

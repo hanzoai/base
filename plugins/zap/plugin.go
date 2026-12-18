@@ -5,8 +5,8 @@ import (
 
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tools/hook"
-	luxlog "github.com/luxfi/log"
-	zaplib "github.com/luxfi/zap"
+	luxlog "lux.network/log"
+	zaplib "lux.network/zap"
 )
 
 // MustRegister registers the ZAP transport plugin with a Base app.

@@ -4,7 +4,7 @@
 // ZAP-backed transport for the base/network Quasar plane.
 //
 // This is the production Transport. It wires base/network Envelopes onto a
-// `github.com/luxfi/zap` Node: one TCP listener on BASE_LISTEN_P2P (default
+// `lux.network/zap` Node: one TCP listener on BASE_LISTEN_P2P (default
 // :9999), explicit peer dial to every entry in BASE_PEERS (no mDNS in K8s),
 // and a single registered handler for envelope delivery.
 //
@@ -35,8 +35,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	luxlog "github.com/luxfi/log"
-	"github.com/luxfi/zap"
+	luxlog "lux.network/log"
+	"lux.network/zap"
 )
 
 // zapEnvelopeMsgType is the ZAP handler key for envelope delivery. ZAP

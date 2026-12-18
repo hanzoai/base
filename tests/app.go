@@ -172,7 +172,7 @@ func NewTestAppWithConfig(config core.BaseAppConfig) (*TestApp, error) {
 	t.OnServe().Bind(&hook.Handler[*core.ServeEvent]{
 		Func: func(e *core.ServeEvent) error {
 			t.registerEventCall("OnServe")
-			e.InstallerFunc = nil // https://github.com/hanzoai/base/discussions/7202
+			e.InstallerFunc = nil // https://hanzo.ai/base/discussions/7202
 			return e.Next()
 		},
 		Priority: -99999,

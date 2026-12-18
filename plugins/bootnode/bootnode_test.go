@@ -14,7 +14,7 @@ import (
 	"hanzo.ai/base/plugins/bootnode/models"
 	"hanzo.ai/base/plugins/commerce"
 	"hanzo.ai/base/tests"
-	luxlog "github.com/luxfi/log"
+	luxlog "lux.network/log"
 )
 
 // fakeIAM stands in for Hanzo IAM. It validates exactly one token and resolves

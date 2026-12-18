@@ -9,7 +9,7 @@ package logger
 //
 //   - slogAdapter (NewSlog) wraps the standard library's *slog.Logger so
 //     that the BatchHandler-based on-disk log storage keeps working.
-//   - luxfiAdapter (NewLuxfi) wraps github.com/luxfi/log.Logger so that
+//   - luxfiAdapter (NewLuxfi) wraps lux.network/log.Logger so that
 //     non-storage consumers run through the canonical Lux logger.
 //
 // Callers should never type-assert to a concrete implementation. For

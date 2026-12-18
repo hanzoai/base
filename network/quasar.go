@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/consensus/protocol/quasar"
+	"lux.network/consensus/protocol/quasar"
 )
 
-// quasarEngine is the adapter over github.com/luxfi/consensus/protocol/quasar.
+// quasarEngine is the adapter over lux.network/consensus/protocol/quasar.
 // It narrows the upstream Engine to exactly the surface this package needs:
 //
 //	Submit(shardID, frame) — push a local commit into the DAG.

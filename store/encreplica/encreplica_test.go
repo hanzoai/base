@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"hanzo.ai/base/store/encreplica"
-	"github.com/luxfi/age"
+	"lux.network/age"
 )
 
 func TestLocalBlobs_PutGetListDelete(t *testing.T) {

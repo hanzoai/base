@@ -322,8 +322,8 @@ func (base *Base) zapConfig() zap.Config {
 // - is the default help command
 // - is the default version command
 //
-// https://github.com/hanzoai/base/issues/404
-// https://github.com/hanzoai/base/discussions/1267
+// https://hanzo.ai/base/issues/404
+// https://hanzo.ai/base/discussions/1267
 func (base *Base) skipBootstrap() bool {
 	flags := []string{
 		"-h",

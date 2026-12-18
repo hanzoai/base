@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	luxlog "github.com/luxfi/log"
+	luxlog "lux.network/log"
 )
 
 // uploader is the minimal put/get/list surface every backend must

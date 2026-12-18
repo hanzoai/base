@@ -40,7 +40,7 @@ import (
 
 	"github.com/hanzoai/ltx"
 	"hanzo.ai/replicate"
-	"github.com/luxfi/age"
+	"lux.network/age"
 )
 
 // prefixLen is the plaintext-length + timestamp header stored before the age

@@ -3,7 +3,7 @@ package zap
 import (
 	"net/http"
 
-	"github.com/luxfi/zap/forward"
+	"lux.network/zap/forward"
 )
 
 // bridgeForward registers the canonical HTTP-over-ZAP terminal

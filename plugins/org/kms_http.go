@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/kms/pkg/zapclient"
+	"lux.network/kms/pkg/zapclient"
 )
 
 // The door KMS actually serves.

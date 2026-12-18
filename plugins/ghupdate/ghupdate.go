@@ -69,7 +69,7 @@ func Register(app core.App, rootCmd *cobra.Command, config Config) error {
 		config:         config,
 	}
 
-	// github.com/hanzoai/base, which is where this code lives. It defaulted to
+	// hanzo.ai/base, which is where this code lives. It defaulted to
 	// owner "base" — github.com/base/base, a repository this project does not
 	// own and which exists — so `base update` on a stock binary asked a stranger
 	// for a release and overwrote the running executable with the answer. A

@@ -42,7 +42,7 @@ import (
 	"hanzo.ai/base/tools/hook"
 	"hanzo.ai/cek"
 	"hanzo.ai/namespace"
-	luxlog "github.com/luxfi/log"
+	luxlog "lux.network/log"
 )
 
 // Config configures the vault plugin.
