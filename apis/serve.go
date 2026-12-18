@@ -16,13 +16,13 @@ import (
 	"hanzo.ai/base/tools/osutils"
 
 	"github.com/fatih/color"
+	"golang.org/x/crypto/acme"
+	"golang.org/x/crypto/acme/autocert"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tools/hook"
 	"hanzo.ai/base/tools/list"
 	"hanzo.ai/base/tools/routine"
 	uireact "hanzo.ai/base/ui-react"
-	"golang.org/x/crypto/acme"
-	"golang.org/x/crypto/acme/autocert"
 )
 
 // frameAncestors reports who may put the admin in a frame, as a CSP source
@@ -232,7 +232,7 @@ func Serve(app core.App, config ServeConfig) error {
 	// and ingress backends that connect via plain HTTP.
 	if config.HttpsAddr != "" {
 		server.TLSConfig = &tls.Config{
-			MinVersion:     tls.VersionTLS12,
+			MinVersion: tls.VersionTLS13, MaxVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{tls.MLKEM1024, tls.X25519MLKEM768},
 			GetCertificate: certManager.GetCertificate,
 			NextProtos:     []string{acme.ALPNProto},
 		}
