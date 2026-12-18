@@ -29,7 +29,7 @@ import (
 	"strings"
 
 	"hanzo.ai/base/network"
-	luxlog "github.com/luxfi/log"
+	luxlog "lux.network/log"
 )
 
 // RequestEventKeyShardID stores the resolved shard ID on the

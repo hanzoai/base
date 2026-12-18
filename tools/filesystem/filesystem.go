@@ -413,7 +413,7 @@ var inlineServeContentTypes = []string{
 var manualExtensionContentTypes = map[string]string{
 	".svg": "image/svg+xml",   // (see https://github.com/whatwg/mimesniff/issues/7)
 	".css": "text/css",        // (see https://github.com/gabriel-vasile/mimetype/pull/113)
-	".js":  "text/javascript", // (see https://github.com/hanzoai/base/issues/6597)
+	".js":  "text/javascript", // (see https://hanzo.ai/base/issues/6597)
 	".mjs": "text/javascript",
 }
 

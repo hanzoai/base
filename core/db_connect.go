@@ -8,7 +8,7 @@ import (
 )
 
 // DefaultDBConnect opens an embedded SQLite database on the canonical Hanzo
-// driver (github.com/hanzoai/sqlite). That package registers the "sqlite"
+// driver (hanzo.ai/sqlite). That package registers the "sqlite"
 // database/sql driver name under BOTH build configs — its pure-Go backend
 // (!cgo) and its hanzoai/sqlcipher (cgo) backend — so exactly ONE package
 // registers "sqlite" no matter how Base is linked (standalone !cgo, or embedded

@@ -307,7 +307,7 @@ func saveViewCollection(app App, newCollection, oldCollection *Collection) error
 // normalizeViewQueryId wraps (if necessary) the provided view query
 // with a subselect to ensure that the id column is a text since
 // currently we don't support non-string model ids
-// (see https://github.com/hanzoai/base/issues/3110).
+// (see https://hanzo.ai/base/issues/3110).
 func normalizeViewQueryId(app App, query string) (string, error) {
 	query = strings.Trim(strings.TrimSpace(query), ";")
 

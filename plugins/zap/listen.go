@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	zaplib "github.com/luxfi/zap"
+	zaplib "lux.network/zap"
 )
 
 // nodeConfig decides where the node listens and whether it runs mDNS, given

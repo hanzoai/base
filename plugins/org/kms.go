@@ -7,7 +7,7 @@
 //   - DeleteSecret(orgId, secretPath)      — remove a per-org credential
 //
 // All three go to the ONE secrets store over the ONE in-cluster transport:
-// native ZAP to github.com/luxfi/kms, the canonical KMS. There is no HTTP
+// native ZAP to lux.network/kms, the canonical KMS. There is no HTTP
 // path. Secrets never live anywhere else.
 //
 // THE ORG IS A PATH SEGMENT. The KMS store shards its base boundary on the
@@ -31,9 +31,9 @@ import (
 	"time"
 
 	"hanzo.ai/cek"
-	"github.com/luxfi/keys"
-	"github.com/luxfi/kms/pkg/envelope"
-	"github.com/luxfi/kms/pkg/zapclient"
+	"lux.network/keys"
+	"lux.network/kms/pkg/envelope"
+	"lux.network/kms/pkg/zapclient"
 )
 
 const (

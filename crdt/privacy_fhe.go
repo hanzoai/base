@@ -28,7 +28,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/luxfi/fhe"
+	"lux.network/fhe"
 )
 
 // FHEPrivacy is the homomorphic-merge backend.

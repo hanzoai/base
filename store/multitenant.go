@@ -43,8 +43,8 @@ import (
 	"hanzo.ai/base/tools/filesystem"
 	"hanzo.ai/dbx"
 	"hanzo.ai/sqlite"
-	"github.com/luxfi/cache/bloom"
-	"github.com/luxfi/cache/lru"
+	"lux.network/cache/bloom"
+	"lux.network/cache/lru"
 )
 
 // Key is the tuple that identifies a per-base SQLite DB.
@@ -891,7 +891,7 @@ func (s *OrgStore) downloadTo(ctx context.Context, objKey, localPath string) (st
 }
 
 // defaultConnect mirrors core.DefaultDBConnect: it opens on the canonical Hanzo
-// driver (github.com/hanzoai/sqlite, which registers "sqlite" under both build
+// driver (hanzo.ai/sqlite, which registers "sqlite" under both build
 // configs) and applies the SAME sqlite.DefaultPragmas via sqlite.PragmaDSN —
 // one pragma set, encoded in the active backend's DSN syntax so busy_timeout +
 // WAL apply whether Base is built pure-Go (!cgo) or with hanzoai/sqlcipher (cgo).

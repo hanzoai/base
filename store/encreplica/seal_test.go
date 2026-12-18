@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/hanzoai/ltx"
-	"github.com/luxfi/age"
+	"lux.network/age"
 )
 
 // ltxFile returns a byte slice whose first 100 bytes are a valid LTX header —

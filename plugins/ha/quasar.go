@@ -13,9 +13,9 @@ import (
 
 	"time"
 
-	"github.com/hanzoai/ha"
+	"hanzo.ai/ha"
 
-	luxlog "github.com/luxfi/log"
+	luxlog "lux.network/log"
 )
 
 // StaticWriter always routes writes to a fixed URL.

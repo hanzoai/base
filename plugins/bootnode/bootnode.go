@@ -4,7 +4,7 @@
 // It consolidates the blockchain developer platform — multi-network OAuth,
 // project API keys, team management, and 1-click network/node/key
 // provisioning — onto Base's IAM + base infrastructure. Identity is owned by
-// Hanzo IAM (reused via github.com/hanzoai/base/iam); per-org and per-user data
+// Hanzo IAM (reused via hanzo.ai/base/iam); per-org and per-user data
 // isolation come from the platform plugin's PrincipalIsolation="sqlite" mode;
 // billing is wired through the commerce plugin's Client interface.
 //
@@ -26,7 +26,7 @@ import (
 	"hanzo.ai/base/plugins/commerce"
 	"hanzo.ai/base/tools/hook"
 	"hanzo.ai/base/tools/router"
-	luxlog "github.com/luxfi/log"
+	luxlog "lux.network/log"
 )
 
 // MustRegister installs the bootnode plugin and panics on error.

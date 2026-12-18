@@ -22,7 +22,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/luxfi/age"
+	"lux.network/age"
 )
 
 // AgePrivacy encrypts every op under a set of age recipients and

@@ -13,7 +13,7 @@ import (
 	"hanzo.ai/base/apis"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tests"
-	luxlog "github.com/luxfi/log"
+	luxlog "lux.network/log"
 )
 
 const testAwardSecret = "award-secret-xyz"

@@ -34,8 +34,8 @@ import (
 	"sync"
 	"time"
 
-	luxlog "github.com/luxfi/log"
-	"github.com/luxfi/zap"
+	luxlog "lux.network/log"
+	"lux.network/zap"
 )
 
 // taskQueue is the Hanzo Tasks queue every workflow this client submits

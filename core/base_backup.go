@@ -189,7 +189,7 @@ func (app *BaseApp) CreateBackup(ctx context.Context, name string) error {
 //
 // Note that if your data has custom network mounts as subdirectories, then
 // it is possible the restore to fail during the `os.Rename` operations
-// (see https://github.com/hanzoai/base/issues/4647).
+// (see https://hanzo.ai/base/issues/4647).
 //
 // A restore replaces the data directory, so it restores the database on an
 // engine that keeps the database there. A server engine keeps it in the server,

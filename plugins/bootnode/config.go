@@ -14,7 +14,7 @@ import (
 //
 // IAM and KMS endpoints are intentionally shared with the platform plugin: a
 // bootnode deployment is always co-resident with platform, so it reuses the
-// same IAM client surface (github.com/hanzoai/base/iam).
+// same IAM client surface (hanzo.ai/base/iam).
 type Config struct {
 	// Enabled gates the whole plugin. A zero-value Config is disabled; callers
 	// opt in explicitly. Mirrors the waitlist plugin convention.

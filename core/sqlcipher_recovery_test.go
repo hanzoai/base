@@ -16,10 +16,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hanzoai/base/core"
-	_ "github.com/hanzoai/base/migrations"
-	"github.com/hanzoai/dbx"
-	"github.com/hanzoai/sqlite"
+	"hanzo.ai/base/core"
+	_ "hanzo.ai/base/migrations"
+	"hanzo.ai/dbx"
+	"hanzo.ai/sqlite"
 	"golang.org/x/sync/errgroup"
 )
 

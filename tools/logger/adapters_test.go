@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"hanzo.ai/base/tools/logger"
-	luxlog "github.com/luxfi/log"
+	luxlog "lux.network/log"
 )
 
 func TestSlogAdapterWritesPositionalAttrs(t *testing.T) {

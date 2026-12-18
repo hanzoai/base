@@ -2,7 +2,7 @@
 // OAuth2 callback (lux-web3 shared client id) and bootnode-issued API keys.
 //
 // IAM token validation and pk-/sk-/hk- key resolution are NOT reimplemented
-// here — they live in github.com/hanzoai/base/iam and are reused. This package
+// here — they live in hanzo.ai/base/iam and are reused. This package
 // adds only what is bootnode-specific: deriving the per-network IAM client id
 // from the redirect_uri, and the bn_ project-scoped API key lifecycle.
 package auth

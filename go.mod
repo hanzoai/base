@@ -14,21 +14,11 @@ require (
 	github.com/ganigeorgiev/fexpr v0.6.0
 	github.com/go-ozzo/ozzo-validation/v4 v4.3.0
 	github.com/golang-jwt/jwt/v5 v5.3.1
-	github.com/hanzoai/ha v0.2.0
 	github.com/hanzoai/ltx v0.5.1
 	github.com/hanzoai/pubsub-go v1.53.0
 	github.com/hanzos3/go v1.0.2
 	github.com/hashicorp/golang-lru/v2 v2.0.7
 	github.com/jackc/pgx/v5 v5.11.0
-	github.com/luxfi/age v1.6.0
-	github.com/luxfi/cache v1.3.5
-	github.com/luxfi/consensus v1.36.92
-	github.com/luxfi/fhe v1.11.2
-	github.com/luxfi/keys v1.4.3
-	github.com/luxfi/kms v1.12.26
-	github.com/luxfi/log v1.6.2
-	github.com/luxfi/metric v1.11.2
-	github.com/luxfi/zap v1.2.9
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/spf13/cast v1.10.0
 	github.com/spf13/cobra v1.10.2
@@ -41,19 +31,29 @@ require (
 	golang.org/x/sync v0.23.0
 	golang.org/x/text v0.42.0
 	gopkg.in/yaml.v3 v3.0.1
-	hanzo.ai/authz v1.10.48
+	hanzo.ai/authz v1.10.50
 	hanzo.ai/cek v0.2.12
 	hanzo.ai/dbx v1.17.6
+	hanzo.ai/ha v1.1.4
 	hanzo.ai/namespace v1.2.1
 	hanzo.ai/orm v0.6.46
 	hanzo.ai/plugin v0.1.2
-	hanzo.ai/replicate v0.9.14
+	hanzo.ai/replicate v0.9.15
 	hanzo.ai/sqlite v0.5.12
-	hanzo.ai/tasks v1.53.13
+	hanzo.ai/tasks v1.53.20
 	hanzo.ai/tygoja v0.1.1
+	lux.network/age v1.6.1
+	lux.network/cache v1.3.7
+	lux.network/consensus v1.36.100
+	lux.network/fhe v1.11.5
+	lux.network/keys v1.4.5
+	lux.network/kms v1.12.29
+	lux.network/log v1.6.5
+	lux.network/metric v1.11.5
+	lux.network/zap v1.2.13
 	rogchap.com/v8go v0.9.0
 	zap-proto.io/http v0.3.13
-	zap-proto.io/zip v1.37.50
+	zap-proto.io/zip v1.37.51
 )
 
 require (
@@ -104,30 +104,6 @@ require (
 	github.com/klauspost/cpuid/v2 v2.3.0 // indirect
 	github.com/klauspost/crc32 v1.3.0 // indirect
 	github.com/lmittmann/tint v1.1.3 // indirect
-	github.com/luxfi/accel v1.2.4 // indirect
-	github.com/luxfi/address v1.1.1 // indirect
-	github.com/luxfi/constants v1.6.2 // indirect
-	github.com/luxfi/container v0.2.2 // indirect
-	github.com/luxfi/corona v0.10.4 // indirect
-	github.com/luxfi/crypto v1.20.5 // indirect
-	github.com/luxfi/dkg v0.3.5 // indirect
-	github.com/luxfi/geth v1.20.2 // indirect
-	github.com/luxfi/go-bip32 v1.1.0 // indirect
-	github.com/luxfi/go-bip39 v1.2.0 // indirect
-	github.com/luxfi/ids v1.3.2 // indirect
-	github.com/luxfi/lattice/v7 v7.1.4 // indirect
-	github.com/luxfi/lens v0.2.1 // indirect
-	github.com/luxfi/magnetar v1.2.3 // indirect
-	github.com/luxfi/math v1.5.1 // indirect
-	github.com/luxfi/math/big v0.1.0 // indirect
-	github.com/luxfi/mdns v0.2.1 // indirect
-	github.com/luxfi/mlwe v0.3.0 // indirect
-	github.com/luxfi/mock v0.1.1 // indirect
-	github.com/luxfi/pq v1.1.0 // indirect
-	github.com/luxfi/pulsar v1.9.2 // indirect
-	github.com/luxfi/sampler v1.1.0 // indirect
-	github.com/luxfi/threshold v1.12.3 // indirect
-	github.com/luxfi/tls v1.1.1 // indirect
 	github.com/magefile/mage v1.15.1-0.20241126214340-bdc92f694516 // indirect
 	github.com/markusmobius/go-dateparser v1.2.4 // indirect
 	github.com/mattn/go-colorable v0.1.15 // indirect
@@ -175,10 +151,33 @@ require (
 	golang.org/x/time v0.15.0 // indirect
 	golang.org/x/tools v0.49.0 // indirect
 	gonum.org/v1/gonum v0.17.0 // indirect
-	google.golang.org/protobuf v1.36.11 // indirect
+	google.golang.org/protobuf v1.36.12-0.20260120151049-f2248ac996af // indirect
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1 // indirect
 	hanzo.ai/csqlite v0.1.4 // indirect
 	hanzo.ai/sqlcipher v0.1.2 // indirect
+	lux.network/accel v1.3.4 // indirect
+	lux.network/address v1.1.3 // indirect
+	lux.network/constants v1.6.7 // indirect
+	lux.network/container v0.2.8 // indirect
+	lux.network/corona v0.10.8 // indirect
+	lux.network/crypto v1.20.18 // indirect
+	lux.network/dkg v0.5.2 // indirect
+	lux.network/geth v1.20.7 // indirect
+	lux.network/go-bip32 v1.1.3 // indirect
+	lux.network/go-bip39 v1.2.2 // indirect
+	lux.network/ids v1.3.6 // indirect
+	lux.network/lattice/v7 v7.1.9 // indirect
+	lux.network/lens v0.2.4 // indirect
+	lux.network/magnetar v1.4.2 // indirect
+	lux.network/math v1.5.6 // indirect
+	lux.network/mdns v0.2.2 // indirect
+	lux.network/mlwe v0.3.1 // indirect
+	lux.network/mock v0.2.1 // indirect
+	lux.network/pq v1.1.3 // indirect
+	lux.network/pulsar v1.9.8 // indirect
+	lux.network/sampler v1.2.1 // indirect
+	lux.network/threshold v1.12.19 // indirect
+	lux.network/tls v1.1.3 // indirect
 	modernc.org/libc v1.72.3 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.11.0 // indirect
@@ -189,5 +188,3 @@ require (
 )
 
 replace github.com/mattn/go-sqlite3 => github.com/mattn/go-sqlite3 v1.14.47
-
-exclude github.com/luxfi/genesis v1.5.21

@@ -1,5 +1,5 @@
 // Package cache provides caching primitives for Hanzo Base, built on
-// github.com/luxfi/cache. It re-exports the Cacher interface and LRU
+// lux.network/cache. It re-exports the Cacher interface and LRU
 // implementation, and adds a TTL wrapper for time-based expiration.
 package cache
 
@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	lrucache "github.com/luxfi/cache"
+	lrucache "lux.network/cache"
 )
 
 // Cacher is the cache interface from luxfi/cache.

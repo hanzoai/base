@@ -13,7 +13,7 @@ import (
 	"hanzo.ai/base/store/replicator"
 	"hanzo.ai/replicate"
 	"hanzo.ai/sqlite"
-	"github.com/luxfi/age"
+	"lux.network/age"
 )
 
 func openSQL(t *testing.T, path string) *sql.DB {

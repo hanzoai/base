@@ -7,7 +7,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/age"
+	"lux.network/age"
 )
 
 // TestPlaintextRoundTrip confirms EncryptOp → DecryptOp is the identity

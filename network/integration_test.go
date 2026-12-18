@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	metric "github.com/luxfi/metric"
+	metric "lux.network/metric"
 )
 
 // memoryHub is a one-process transport mesh. Every node that joins the hub

@@ -1,6 +1,6 @@
 package network
 
-import metric "github.com/luxfi/metric"
+import metric "lux.network/metric"
 
 // Metrics owns every collector the network package exposes. Callers wire
 // it into their own registry; we never touch metric.DefaultRegisterer.

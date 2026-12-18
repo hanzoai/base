@@ -7,7 +7,7 @@ import (
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tools/hook"
 	"hanzo.ai/base/tools/router"
-	luxlog "github.com/luxfi/log"
+	luxlog "lux.network/log"
 )
 
 // MustRegister installs the waitlist plugin on the given app and panics on

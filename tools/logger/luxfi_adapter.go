@@ -1,8 +1,8 @@
 package logger
 
-import luxlog "github.com/luxfi/log"
+import luxlog "lux.network/log"
 
-// LuxfiAdapter wraps a github.com/luxfi/log.Logger so that it
+// LuxfiAdapter wraps a lux.network/log.Logger so that it
 // satisfies Logger. The luxfi/log API already uses the geth-style
 // variadic key/value pairs, so the adapter is a thin pass-through.
 type LuxfiAdapter struct {

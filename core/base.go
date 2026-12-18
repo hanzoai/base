@@ -1378,7 +1378,7 @@ func (app *BaseApp) initAuxDB() error {
 		}
 	} else {
 		// note: renamed to "auxiliary" because "aux" is a reserved Windows filename
-		// (see https://github.com/hanzoai/base/issues/5607)
+		// (see https://hanzo.ai/base/issues/5607)
 		dbPath := filepath.Join(app.DataDir(), auxFile)
 		connectFunc = func() (*dbx.DB, error) {
 			return app.config.DBConnect(dbPath)
@@ -1477,7 +1477,7 @@ func (app *BaseApp) registerBaseHooks() {
 		Func: func(e *ModelEvent) error {
 			if m, ok := e.Model.(FilesManager); ok && m.BaseFilesPath() != "" && supportFiles(e.Model) {
 				// ensure that there is a trailing slash so that the list iterator could start walking from the prefix dir
-				// (https://github.com/hanzoai/base/discussions/5246#discussioncomment-10128955)
+				// (https://hanzo.ai/base/discussions/5246#discussioncomment-10128955)
 				prefix := strings.TrimRight(m.BaseFilesPath(), "/") + "/"
 
 				// note: for now assume no context cancellation
