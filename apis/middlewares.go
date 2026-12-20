@@ -267,6 +267,9 @@ type refusal struct{ err error }
 func (r refusal) Error() string { return r.err.Error() }
 func (r refusal) Unwrap() error { return r.err }
 
+// errRunnerToken is the refusal of a token IAM signed for an organization's CI runner.
+var errRunnerToken = errors.New("a runner token is not a session")
+
 // iamJWKSPath is IAM's canonical JWKS endpoint (HIP-0111). It is the one
 // suffix that turns StoreKeyJWKSURL back into the IAM origin, which is
 // what the retired-endpoint pointers and the auth-methods authorize URL
@@ -422,6 +425,16 @@ func resolveJWKSToken(e *core.RequestEvent, token, jwksURL string) (*core.Record
 		return nil, fmt.Errorf("jwks validation: %w", err)
 	}
 
+	// The credential IAM signs for an organization's CI runner is the Factory's
+	// alone. It names its org with the role admin, which is also how a person who
+	// administers the org reads, and the signed marker is all that tells them apart.
+	// It is refused as an invalid token is — unauthenticated, not a refusal that
+	// stops the request — so no rule below ever reads one as an admin.
+	verified := decode(raw)
+	if verified.Runner != nil {
+		return nil, errRunnerToken
+	}
+
 	// Extract standard OIDC claims.
 	// "sub" is the primary identifier (RFC 7519). Fall back to
 	// "preferred_username" then "name" for compatibility.
@@ -458,8 +471,6 @@ func resolveJWKSToken(e *core.RequestEvent, token, jwksURL string) (*core.Record
 	if display == "" {
 		display, _ = raw["displayName"].(string)
 	}
-
-	verified := decode(raw)
 
 	// Which collection mirrors the token is the PLATFORM's decision — the
 	// reserved admin org is a property of the process, not of any tenant — so it
@@ -681,8 +692,14 @@ func visits(e *core.RequestEvent) bool {
 
 // roleIn is the role the claims hold in org, as IAM's coarse vocabulary names
 // it (owner, admin or member), for a rule to read as `@request.auth.role`. A
-// membership that names no role is a member's.
+// membership that names no role is a member's, and a machine's is always one.
 func roleIn(c *authz.Claims, org string) string {
+	// A machine holds no role in an org: the role in its membership is the
+	// issuer's reading of what it may do FOR the org, not a person's authority
+	// over the org's rows, and authz.Claims.OrgAdmin already refuses it.
+	if c.Machine() {
+		return string(authz.Member)
+	}
 	for _, m := range c.Orgs {
 		if m.Org == org {
 			if r := strings.ToLower(strings.TrimSpace(string(m.Role))); r != "" {

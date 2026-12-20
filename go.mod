@@ -32,7 +32,7 @@ require (
 	golang.org/x/sync v0.23.0
 	golang.org/x/text v0.42.0
 	gopkg.in/yaml.v3 v3.0.1
-	hanzo.ai/authz v1.10.50
+	hanzo.ai/authz v1.10.52
 	hanzo.ai/cek v0.2.13-0.20261220063739-d68ae1ff9ba9
 	hanzo.ai/dbx v1.17.6
 	hanzo.ai/ha v1.1.4
