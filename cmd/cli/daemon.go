@@ -6,7 +6,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
-	"syscall"
 
 	"github.com/spf13/cobra"
 )
@@ -142,7 +141,7 @@ func localStart(name string) error {
 	proc := exec.Command(bin, "serve")
 	proc.Stdout = f
 	proc.Stderr = f
-	proc.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.SysProcAttr = detachSysProcAttr()
 
 	if err := proc.Start(); err != nil {
 		f.Close()
