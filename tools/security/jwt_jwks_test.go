@@ -2,6 +2,8 @@ package security
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
 	"encoding/base64"
@@ -15,10 +17,19 @@ import (
 	"testing"
 	"time"
 
+	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/golang-jwt/jwt/v5"
 )
 
-// generateTestRSAKey creates an RSA key pair for testing.
+func generateTestMLDSA65Key(t *testing.T) (*mldsa65.PublicKey, *mldsa65.PrivateKey) {
+	t.Helper()
+	pub, priv, err := mldsa65.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return pub, priv
+}
+
 func generateTestRSAKey(t *testing.T) *rsa.PrivateKey {
 	t.Helper()
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
@@ -28,29 +39,59 @@ func generateTestRSAKey(t *testing.T) *rsa.PrivateKey {
 	return key
 }
 
-// serveJWKS starts a test HTTP server that serves a JWKS with the given key.
-func serveJWKS(t *testing.T, key *rsa.PublicKey, kid, alg string) *httptest.Server {
+func generateTestECKey(t *testing.T) *ecdsa.PrivateKey {
 	t.Helper()
-
-	jwks := map[string]any{
-		"keys": []map[string]any{
-			{
-				"kty": "RSA",
-				"kid": kid,
-				"alg": alg,
-				"use": "sig",
-				"n":   base64.RawURLEncoding.EncodeToString(key.N.Bytes()),
-				"e":   base64.RawURLEncoding.EncodeToString(big.NewInt(int64(key.E)).Bytes()),
-			},
-		},
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
 	}
+	return key
+}
 
+func serveMLDSAJWKS(t *testing.T, pub *mldsa65.PublicKey, kid string) *httptest.Server {
+	t.Helper()
+	return serveRawJWKS(t, []map[string]any{{
+		"kty": "MLDSA",
+		"kid": kid,
+		"alg": AlgMLDSA65,
+		"use": "sig",
+		"x":   base64.RawURLEncoding.EncodeToString(pub.Bytes()),
+	}})
+}
+
+func serveRSAJWKS(t *testing.T, key *rsa.PublicKey, kid, alg string) *httptest.Server {
+	t.Helper()
+	return serveRawJWKS(t, []map[string]any{{
+		"kty": "RSA",
+		"kid": kid,
+		"alg": alg,
+		"use": "sig",
+		"n":   base64.RawURLEncoding.EncodeToString(key.N.Bytes()),
+		"e":   base64.RawURLEncoding.EncodeToString(big.NewInt(int64(key.E)).Bytes()),
+	}})
+}
+
+func serveECJWKS(t *testing.T, key *ecdsa.PublicKey, kid, alg string) *httptest.Server {
+	t.Helper()
+	return serveRawJWKS(t, []map[string]any{{
+		"kty": "EC",
+		"kid": kid,
+		"alg": alg,
+		"use": "sig",
+		"crv": "P-256",
+		"x":   base64.RawURLEncoding.EncodeToString(key.X.Bytes()),
+		"y":   base64.RawURLEncoding.EncodeToString(key.Y.Bytes()),
+	}})
+}
+
+func serveRawJWKS(t *testing.T, keys []map[string]any) *httptest.Server {
+	t.Helper()
+	jwks := map[string]any{"keys": keys}
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(jwks)
 	}))
 	t.Cleanup(ts.Close)
-
 	return ts
 }
 
@@ -85,13 +126,41 @@ func TestJWKPublicKey_UnsupportedKty(t *testing.T) {
 	}
 }
 
-func TestParseJWTWithJWKS(t *testing.T) {
-	privKey := generateTestRSAKey(t)
-	kid := "test-kid-1"
+func TestJWKVerifyKey_MLDSA65(t *testing.T) {
+	pub, _ := generateTestMLDSA65Key(t)
 
-	ts := serveJWKS(t, &privKey.PublicKey, kid, "RS256")
+	k := &JWK{
+		Kty: "MLDSA",
+		Kid: "pq-kid",
+		Alg: AlgMLDSA65,
+		X:   base64.RawURLEncoding.EncodeToString(pub.Bytes()),
+	}
 
-	// Create a valid JWT signed with the private key.
+	got, err := k.VerifyKey()
+	if err != nil {
+		t.Fatalf("VerifyKey(MLDSA65) failed: %v", err)
+	}
+	pk, ok := got.(*mldsa65.PublicKey)
+	if !ok {
+		t.Fatalf("expected *mldsa65.PublicKey, got %T", got)
+	}
+	if string(pk.Bytes()) != string(pub.Bytes()) {
+		t.Fatal("reconstructed ML-DSA-65 public key bytes mismatch")
+	}
+
+	// Malformed MLDSA key length must be rejected.
+	bad := &JWK{Kty: "MLDSA", Alg: AlgMLDSA65, X: base64.RawURLEncoding.EncodeToString([]byte("short"))}
+	if _, err := bad.VerifyKey(); err == nil {
+		t.Fatal("expected error for short ML-DSA-65 public key")
+	}
+}
+
+func TestParseJWTWithJWKS_MLDSA65Default(t *testing.T) {
+	pub, priv := generateTestMLDSA65Key(t)
+	kid := "pq-kid-1"
+
+	ts := serveMLDSAJWKS(t, pub, kid)
+
 	claims := jwt.MapClaims{
 		"sub":   "user-123",
 		"owner": "org-456",
@@ -100,18 +169,17 @@ func TestParseJWTWithJWKS(t *testing.T) {
 		"exp":   time.Now().Add(time.Hour).Unix(),
 		"iat":   time.Now().Unix(),
 	}
-	token := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
+	token := jwt.NewWithClaims(SigningMethodMLDSA65, claims)
 	token.Header["kid"] = kid
 
-	tokenStr, err := token.SignedString(privKey)
+	tokenStr, err := token.SignedString(priv)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	// Test with no cache.
 	parsed, err := ParseJWTWithJWKS(context.Background(), tokenStr, ts.URL, nil)
 	if err != nil {
-		t.Fatalf("ParseJWTWithJWKS failed: %v", err)
+		t.Fatalf("ParseJWTWithJWKS(MLDSA65) failed: %v", err)
 	}
 
 	if sub, _ := parsed["sub"].(string); sub != "user-123" {
@@ -125,21 +193,85 @@ func TestParseJWTWithJWKS(t *testing.T) {
 	}
 }
 
-func TestParseJWTWithJWKS_Cached(t *testing.T) {
+func TestParseJWTWithJWKS_RejectsRS256ByDefault_AllowsExplicitOptIn(t *testing.T) {
 	privKey := generateTestRSAKey(t)
+	kid := "rsa-kid-1"
+	ts := serveRSAJWKS(t, &privKey.PublicKey, kid, "RS256")
+
+	claims := jwt.MapClaims{
+		"sub": "user-rsa",
+		"exp": time.Now().Add(time.Hour).Unix(),
+		"iat": time.Now().Unix(),
+	}
+	token := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
+	token.Header["kid"] = kid
+	tokenStr, err := token.SignedString(privKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Default posture MUST reject RS256 fail-closed.
+	if _, err := ParseJWTWithJWKS(context.Background(), tokenStr, ts.URL, nil); err == nil {
+		t.Fatal("expected RS256 token to be rejected by default pure-PQ policy")
+	}
+
+	// Explicit WithLegacyClassicalCrypto opt-in accepts RS256.
+	parsed, err := ParseJWTWithJWKS(context.Background(), tokenStr, ts.URL, nil, WithLegacyClassicalCrypto())
+	if err != nil {
+		t.Fatalf("expected RS256 token to verify with WithLegacyClassicalCrypto(): %v", err)
+	}
+	if sub, _ := parsed["sub"].(string); sub != "user-rsa" {
+		t.Fatalf("expected sub=user-rsa, got %q", sub)
+	}
+}
+
+func TestParseJWTWithJWKS_RejectsES256ByDefault_AllowsExplicitOptIn(t *testing.T) {
+	privKey := generateTestECKey(t)
+	kid := "ec-kid-1"
+	ts := serveECJWKS(t, &privKey.PublicKey, kid, "ES256")
+
+	claims := jwt.MapClaims{
+		"sub": "user-ec",
+		"exp": time.Now().Add(time.Hour).Unix(),
+		"iat": time.Now().Unix(),
+	}
+	token := jwt.NewWithClaims(jwt.SigningMethodES256, claims)
+	token.Header["kid"] = kid
+	tokenStr, err := token.SignedString(privKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Default posture MUST reject ES256 fail-closed.
+	if _, err := ParseJWTWithJWKS(context.Background(), tokenStr, ts.URL, nil); err == nil {
+		t.Fatal("expected ES256 token to be rejected by default pure-PQ policy")
+	}
+
+	// Explicit WithLegacyClassicalCrypto opt-in accepts ES256.
+	parsed, err := ParseJWTWithJWKS(context.Background(), tokenStr, ts.URL, nil, WithLegacyClassicalCrypto())
+	if err != nil {
+		t.Fatalf("expected ES256 token to verify with WithLegacyClassicalCrypto(): %v", err)
+	}
+	if sub, _ := parsed["sub"].(string); sub != "user-ec" {
+		t.Fatalf("expected sub=user-ec, got %q", sub)
+	}
+}
+
+func TestParseJWTWithJWKS_Cached(t *testing.T) {
+	pub, priv := generateTestMLDSA65Key(t)
 	kid := "cached-kid"
 
-	ts := serveJWKS(t, &privKey.PublicKey, kid, "RS256")
+	ts := serveMLDSAJWKS(t, pub, kid)
 
 	claims := jwt.MapClaims{
 		"sub": "user-abc",
 		"exp": time.Now().Add(time.Hour).Unix(),
 		"iat": time.Now().Unix(),
 	}
-	token := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
+	token := jwt.NewWithClaims(SigningMethodMLDSA65, claims)
 	token.Header["kid"] = kid
 
-	tokenStr, err := token.SignedString(privKey)
+	tokenStr, err := token.SignedString(priv)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,20 +300,20 @@ func TestParseJWTWithJWKS_Cached(t *testing.T) {
 }
 
 func TestParseJWTWithJWKS_ExpiredToken(t *testing.T) {
-	privKey := generateTestRSAKey(t)
+	pub, priv := generateTestMLDSA65Key(t)
 	kid := "exp-kid"
 
-	ts := serveJWKS(t, &privKey.PublicKey, kid, "RS256")
+	ts := serveMLDSAJWKS(t, pub, kid)
 
 	claims := jwt.MapClaims{
 		"sub": "user-exp",
 		"exp": time.Now().Add(-time.Hour).Unix(), // expired
 		"iat": time.Now().Add(-2 * time.Hour).Unix(),
 	}
-	token := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
+	token := jwt.NewWithClaims(SigningMethodMLDSA65, claims)
 	token.Header["kid"] = kid
 
-	tokenStr, err := token.SignedString(privKey)
+	tokenStr, err := token.SignedString(priv)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,23 +325,22 @@ func TestParseJWTWithJWKS_ExpiredToken(t *testing.T) {
 }
 
 func TestParseJWTWithJWKS_WrongKey(t *testing.T) {
-	signingKey := generateTestRSAKey(t)
-	wrongKey := generateTestRSAKey(t)
+	_, signingPriv := generateTestMLDSA65Key(t)
+	wrongPub, _ := generateTestMLDSA65Key(t)
 	kid := "wrong-kid"
 
 	// Serve the wrong key's public key.
-	ts := serveJWKS(t, &wrongKey.PublicKey, kid, "RS256")
+	ts := serveMLDSAJWKS(t, wrongPub, kid)
 
 	claims := jwt.MapClaims{
 		"sub": "user-wrong",
 		"exp": time.Now().Add(time.Hour).Unix(),
 		"iat": time.Now().Unix(),
 	}
-	token := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
+	token := jwt.NewWithClaims(SigningMethodMLDSA65, claims)
 	token.Header["kid"] = kid
 
-	// Sign with the signing key (not the wrong key).
-	tokenStr, err := token.SignedString(signingKey)
+	tokenStr, err := token.SignedString(signingPriv)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -221,17 +352,16 @@ func TestParseJWTWithJWKS_WrongKey(t *testing.T) {
 }
 
 func TestParseJWTWithJWKS_MissingKid(t *testing.T) {
-	privKey := generateTestRSAKey(t)
+	_, priv := generateTestMLDSA65Key(t)
 
 	claims := jwt.MapClaims{
 		"sub": "user-nokid",
 		"exp": time.Now().Add(time.Hour).Unix(),
 		"iat": time.Now().Unix(),
 	}
-	// Don't set kid header.
-	token := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
+	token := jwt.NewWithClaims(SigningMethodMLDSA65, claims)
 
-	tokenStr, err := token.SignedString(privKey)
+	tokenStr, err := token.SignedString(priv)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -257,22 +387,19 @@ func TestParseJWTWithJWKS_EmptyInputs(t *testing.T) {
 func TestJWKSCache_Eviction(t *testing.T) {
 	cache := NewJWKSCache(1 * time.Millisecond)
 
-	privKey := generateTestRSAKey(t)
+	pub, _ := generateTestMLDSA65Key(t)
 	kid := "evict-kid"
 
-	ts := serveJWKS(t, &privKey.PublicKey, kid, "RS256")
+	ts := serveMLDSAJWKS(t, pub, kid)
 	defer ts.Close()
 
-	// Populate cache.
 	_, err := cache.FetchKey(context.Background(), ts.URL, kid)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	// Wait for TTL to expire.
 	time.Sleep(5 * time.Millisecond)
 
-	// Cache should be expired, fetch again.
 	key, err := cache.FetchKey(context.Background(), ts.URL, kid)
 	if err != nil {
 		t.Fatal(err)
@@ -282,20 +409,15 @@ func TestJWKSCache_Eviction(t *testing.T) {
 	}
 }
 
-// A kid arrives on a token nobody has verified yet, so it is chosen by whoever
-// sent the request. Looking one up must therefore not be a way to make this
-// process fetch: the document is read once and every unpublished kid after
-// that is answered from the copy already held.
 func TestAnUnpublishedKidIsNotAFetch(t *testing.T) {
-	privKey := generateTestRSAKey(t)
+	pub, _ := generateTestMLDSA65Key(t)
 
 	var fetches atomic.Int64
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		fetches.Add(1)
-		n := base64.RawURLEncoding.EncodeToString(privKey.PublicKey.N.Bytes())
-		e := base64.RawURLEncoding.EncodeToString(big.NewInt(int64(privKey.PublicKey.E)).Bytes())
-		fmt.Fprintf(w, `{"keys":[{"kty":"RSA","kid":"real","use":"sig","alg":"RS256","n":%q,"e":%q}]}`, n, e)
+		x := base64.RawURLEncoding.EncodeToString(pub.Bytes())
+		fmt.Fprintf(w, `{"keys":[{"kty":"MLDSA","kid":"real","use":"sig","alg":"MLDSA65","x":%q}]}`, x)
 	})
 	ts := httptest.NewServer(mux)
 	defer ts.Close()
@@ -311,7 +433,6 @@ func TestAnUnpublishedKidIsNotAFetch(t *testing.T) {
 		t.Fatalf("50 unpublished kids asked the issuer %d times, want 1", got)
 	}
 
-	// The document that was read is the one still in use.
 	if _, err := cache.FetchKey(context.Background(), ts.URL, "real"); err != nil {
 		t.Fatalf("the published kid was not found: %v", err)
 	}
@@ -320,17 +441,15 @@ func TestAnUnpublishedKidIsNotAFetch(t *testing.T) {
 	}
 }
 
-// Every caller learns of a rotation at once, so the fetch they share is one.
 func TestConcurrentLookupsShareOneFetch(t *testing.T) {
-	privKey := generateTestRSAKey(t)
+	pub, _ := generateTestMLDSA65Key(t)
 
 	var fetches atomic.Int64
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fetches.Add(1)
-		time.Sleep(20 * time.Millisecond) // wide enough for the others to arrive
-		n := base64.RawURLEncoding.EncodeToString(privKey.PublicKey.N.Bytes())
-		e := base64.RawURLEncoding.EncodeToString(big.NewInt(int64(privKey.PublicKey.E)).Bytes())
-		fmt.Fprintf(w, `{"keys":[{"kty":"RSA","kid":"rolled","use":"sig","alg":"RS256","n":%q,"e":%q}]}`, n, e)
+		time.Sleep(20 * time.Millisecond)
+		x := base64.RawURLEncoding.EncodeToString(pub.Bytes())
+		fmt.Fprintf(w, `{"keys":[{"kty":"MLDSA","kid":"rolled","use":"sig","alg":"MLDSA65","x":%q}]}`, x)
 	}))
 	defer ts.Close()
 

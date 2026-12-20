@@ -2,35 +2,34 @@ package apis_test
 
 import (
 	"crypto/rand"
-	"crypto/rsa"
 	"encoding/base64"
 	"encoding/json"
-	"math/big"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/golang-jwt/jwt/v5"
 	"hanzo.ai/base/apis"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/security"
 )
 
-// serveTestJWKS stands up a throwaway JWKS endpoint serving the given public
-// key. It mirrors the identity provider Base validates against in production —
-// the test app points StoreKeyJWKSURL at it so loadAuthToken takes the IAM
-// (JWKS) path, exactly like a real Hanzo IAM deployment.
-func serveTestJWKS(t *testing.T, pub *rsa.PublicKey, kid string) *httptest.Server {
+// serveTestJWKS stands up a throwaway JWKS endpoint serving the given ML-DSA-65
+// public key. It mirrors the identity provider Base validates against in
+// production — the test app points StoreKeyJWKSURL at it so loadAuthToken takes
+// the IAM (JWKS) path, exactly like a real Hanzo IAM deployment.
+func serveTestJWKS(t *testing.T, pub *mldsa65.PublicKey, kid string) *httptest.Server {
 	t.Helper()
 	jwks := map[string]any{"keys": []map[string]any{{
-		"kty": "RSA",
+		"kty": "MLDSA",
 		"kid": kid,
-		"alg": "RS256",
+		"alg": security.AlgMLDSA65,
 		"use": "sig",
-		"n":   base64.RawURLEncoding.EncodeToString(pub.N.Bytes()),
-		"e":   base64.RawURLEncoding.EncodeToString(big.NewInt(int64(pub.E)).Bytes()),
+		"x":   base64.RawURLEncoding.EncodeToString(pub.Bytes()),
 	}}}
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -51,18 +50,18 @@ func serveTestJWKS(t *testing.T, pub *rsa.PublicKey, kid string) *httptest.Serve
 func TestSQLRun(t *testing.T) {
 	t.Parallel()
 
-	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	pub, key, err := mldsa65.GenerateKey(rand.Reader)
 	if err != nil {
 		t.Fatal(err)
 	}
 	const kid = "test-iam-key"
-	jwks := serveTestJWKS(t, &key.PublicKey, kid)
+	jwks := serveTestJWKS(t, pub, kid)
 
 	mint := func(claims jwt.MapClaims) string {
 		now := time.Now()
 		claims["iat"] = now.Unix()
 		claims["exp"] = now.Add(time.Hour).Unix()
-		tok := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
+		tok := jwt.NewWithClaims(security.SigningMethodMLDSA65, claims)
 		tok.Header["kid"] = kid
 		signed, signErr := tok.SignedString(key)
 		if signErr != nil {

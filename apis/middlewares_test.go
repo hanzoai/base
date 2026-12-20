@@ -771,8 +771,8 @@ func TestExternalAuthOnlyHasNoFallback(t *testing.T) {
 	})
 }
 
-// mintIAMToken signs an RS256 JWT over claims and serves the matching JWKS,
-// which is the shape Hanzo IAM puts on the wire.
+// mintIAMToken signs an MLDSA65 JWT over claims and serves the matching JWKS,
+// which is the pure post-quantum shape Hanzo IAM puts on the wire.
 func mintIAMToken(t testing.TB, claims jwt.MapClaims) (token, jwksURL string) {
 	t.Helper()
 
@@ -986,4 +986,93 @@ func TestIAMSuperuserMirror(t *testing.T) {
 		},
 	}
 	guest.Test(t)
+}
+
+func TestLoadAuthToken_PurePQDefaultAndLegacyOptIn(t *testing.T) {
+	t.Parallel()
+
+	adminClaims := jwt.MapClaims{
+		"sub":   "admin/root",
+		"owner": "admin",
+		"email": "root@hanzo.ai",
+		"orgs":  []any{map[string]any{"org": "admin", "role": "owner"}},
+	}
+
+	pqIAM := tests.NewIAM(t)
+	pqToken := pqIAM.Token(t, adminClaims)
+
+	rsaIAM := tests.NewLegacyRSAIAM(t)
+	rsaToken := rsaIAM.Token(t, adminClaims)
+
+	ecIAM := tests.NewLegacyECDSAIAM(t)
+	ecToken := ecIAM.Token(t, adminClaims)
+
+	scenarios := []tests.ApiScenario{
+		{
+			Name:            "default accepts pure-PQ MLDSA65 token",
+			Method:          http.MethodGet,
+			URL:             "/v1/settings",
+			Headers:         map[string]string{"Authorization": "Bearer " + pqToken},
+			ExpectedStatus:  200,
+			ExpectedContent: []string{`"meta":`},
+			BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
+				app.Store().Set(apis.StoreKeyExternalAuthOnly, true)
+				app.Store().Set(apis.StoreKeyJWKSURL, pqIAM.URL)
+			},
+		},
+		{
+			Name:            "default rejects classical RS256 token fail-closed",
+			Method:          http.MethodGet,
+			URL:             "/v1/settings",
+			Headers:         map[string]string{"Authorization": "Bearer " + rsaToken},
+			ExpectedStatus:  401,
+			ExpectedContent: []string{`"status":401`},
+			BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
+				app.Store().Set(apis.StoreKeyExternalAuthOnly, true)
+				app.Store().Set(apis.StoreKeyJWKSURL, rsaIAM.URL)
+			},
+		},
+		{
+			Name:            "default rejects classical ES256 token fail-closed",
+			Method:          http.MethodGet,
+			URL:             "/v1/settings",
+			Headers:         map[string]string{"Authorization": "Bearer " + ecToken},
+			ExpectedStatus:  401,
+			ExpectedContent: []string{`"status":401`},
+			BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
+				app.Store().Set(apis.StoreKeyExternalAuthOnly, true)
+				app.Store().Set(apis.StoreKeyJWKSURL, ecIAM.URL)
+			},
+		},
+		{
+			Name:            "explicit StoreKeyAllowLegacyClassicalCrypto accepts RS256 token",
+			Method:          http.MethodGet,
+			URL:             "/v1/settings",
+			Headers:         map[string]string{"Authorization": "Bearer " + rsaToken},
+			ExpectedStatus:  200,
+			ExpectedContent: []string{`"meta":`},
+			BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
+				app.Store().Set(apis.StoreKeyExternalAuthOnly, true)
+				app.Store().Set(apis.StoreKeyJWKSURL, rsaIAM.URL)
+				app.Store().Set(apis.StoreKeyAllowLegacyClassicalCrypto, true)
+			},
+		},
+		{
+			Name:            "explicit StoreKeyAllowLegacyClassicalCrypto accepts ES256 token",
+			Method:          http.MethodGet,
+			URL:             "/v1/settings",
+			Headers:         map[string]string{"Authorization": "Bearer " + ecToken},
+			ExpectedStatus:  200,
+			ExpectedContent: []string{`"meta":`},
+			BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
+				app.Store().Set(apis.StoreKeyExternalAuthOnly, true)
+				app.Store().Set(apis.StoreKeyJWKSURL, ecIAM.URL)
+				app.Store().Set(apis.StoreKeyAllowLegacyClassicalCrypto, true)
+			},
+		},
+	}
+
+	for _, s := range scenarios {
+		s.Test(t)
+	}
 }

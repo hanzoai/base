@@ -30,7 +30,8 @@ import (
 func (r *Router[T]) BuildApp() (*zip.App, error) {
 	r.bindCatchAll()
 
-	app := zip.New(zip.Config{DisableStartupMessage: true})
+	// ML-DSA-65 JWT Authorization headers exceed fasthttp's 4 KiB default read buffer.
+	app := zip.New(zip.Config{DisableStartupMessage: true, ReadBufferSize: 32 * 1024})
 
 	// Routes gathered by the address zip spells them at, in registration order.
 	// A route that names no method matches every method, so it cannot be

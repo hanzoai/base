@@ -2,11 +2,9 @@ package cloudsql
 
 import (
 	"crypto/rand"
-	"crypto/rsa"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"math/big"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -14,10 +12,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/golang-jwt/jwt/v5"
 	"hanzo.ai/base/apis"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/security"
 )
 
 // adminPassword opens every database on the server. It is what the plugin is
@@ -60,24 +60,23 @@ func newUpstream(t *testing.T) *upstream {
 // tokens signed by the matching key.
 type iam struct {
 	url string
-	key *rsa.PrivateKey
+	key *mldsa65.PrivateKey
 }
 
 func newIAM(t *testing.T) *iam {
 	t.Helper()
 
-	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	pub, key, err := mldsa65.GenerateKey(rand.Reader)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	jwks := map[string]any{"keys": []map[string]any{{
-		"kty": "RSA",
+		"kty": "MLDSA",
 		"kid": "iam-test",
-		"alg": "RS256",
+		"alg": security.AlgMLDSA65,
 		"use": "sig",
-		"n":   base64.RawURLEncoding.EncodeToString(key.PublicKey.N.Bytes()),
-		"e":   base64.RawURLEncoding.EncodeToString(big.NewInt(int64(key.PublicKey.E)).Bytes()),
+		"x":   base64.RawURLEncoding.EncodeToString(pub.Bytes()),
 	}}}
 
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -102,7 +101,7 @@ func (i *iam) token(t *testing.T, sub, org string) string {
 		"exp":   time.Now().Add(time.Hour).Unix(),
 	}
 
-	jt := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
+	jt := jwt.NewWithClaims(security.SigningMethodMLDSA65, claims)
 	jt.Header["kid"] = "iam-test"
 
 	signed, err := jt.SignedString(i.key)
