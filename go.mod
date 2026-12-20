@@ -4,6 +4,7 @@ go 1.27.1
 
 require (
 	github.com/cespare/xxhash/v2 v2.3.0
+	github.com/cloudflare/circl v1.6.3
 	github.com/disintegration/imaging v1.6.2
 	github.com/domodwyer/mailyak/v3 v3.6.2
 	github.com/dop251/goja v0.0.0-20260906210903-70ad66ec7ce4
@@ -32,7 +33,7 @@ require (
 	golang.org/x/text v0.42.0
 	gopkg.in/yaml.v3 v3.0.1
 	hanzo.ai/authz v1.10.50
-	hanzo.ai/cek v0.2.12
+	hanzo.ai/cek v0.2.13-0.20261220063739-d68ae1ff9ba9
 	hanzo.ai/dbx v1.17.6
 	hanzo.ai/ha v1.1.4
 	hanzo.ai/namespace v1.2.1
@@ -64,7 +65,6 @@ require (
 	github.com/aymerick/douceur v0.2.0 // indirect
 	github.com/btcsuite/btcd/btcutil v1.1.6 // indirect
 	github.com/cenkalti/backoff v2.2.1+incompatible // indirect
-	github.com/cloudflare/circl v1.6.3 // indirect
 	github.com/cronokirby/saferith v0.33.0 // indirect
 	github.com/decred/dcrd/dcrec/secp256k1/v4 v4.4.1 // indirect
 	github.com/dlclark/regexp2/v2 v2.5.2 // indirect

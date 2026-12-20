@@ -69,7 +69,7 @@ func setup(t *testing.T) *fx {
 	f.mux = tests.Router(t, app)
 
 	g := graph.New(app, f.mux)
-	f.zip = zip.New(zip.Config{DisableStartupMessage: true})
+	f.zip = zip.New(zip.Config{DisableStartupMessage: true, ReadBufferSize: 32 * 1024})
 	f.zip.MountGraphFor("/v1/graphql", g.Schema, g.Resolve)
 	return f
 }
@@ -118,7 +118,7 @@ func (f *fx) gql(t *testing.T, token, query string, vars map[string]any) answer 
 func sdlOf(t *testing.T, g *graph.Graph, token string) string {
 	t.Helper()
 
-	z := zip.New(zip.Config{DisableStartupMessage: true})
+	z := zip.New(zip.Config{DisableStartupMessage: true, ReadBufferSize: 32 * 1024})
 	z.MountGraphFor("/v1/graphql", g.Schema, g.Resolve)
 	req := httptest.NewRequest(http.MethodGet, "/v1/graphql", nil)
 	if token != "" {

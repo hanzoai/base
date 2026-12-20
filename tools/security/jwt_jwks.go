@@ -2,6 +2,9 @@ package security
 
 import (
 	"context"
+	"crypto"
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/rsa"
 	"encoding/base64"
 	"encoding/json"
@@ -10,16 +13,80 @@ import (
 	"io"
 	"math/big"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
+	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/sync/singleflight"
 
 	"hanzo.ai/base/tools/cache"
 )
 
-// JWK represents a JSON Web Key (RSA only, which covers RS256/RS384/RS512).
+// AlgMLDSA65 is the JOSE `alg` value for FIPS 204 ML-DSA-65 (NIST security
+// level 3), the default pure post-quantum JWT signing algorithm.
+const AlgMLDSA65 = "MLDSA65"
+
+type signingMethodMLDSA65 struct{}
+
+// SigningMethodMLDSA65 implements jwt.SigningMethod for pure FIPS 204 ML-DSA-65
+// over the JWS signing input (empty context, deterministic signing). It uses the
+// same CIRCL ML-DSA-65 public/private key types as Hanzo IAM and hanzo.ai/authz.
+var SigningMethodMLDSA65 jwt.SigningMethod = signingMethodMLDSA65{}
+
+func init() {
+	jwt.RegisterSigningMethod(AlgMLDSA65, func() jwt.SigningMethod { return SigningMethodMLDSA65 })
+}
+
+func (signingMethodMLDSA65) Alg() string { return AlgMLDSA65 }
+
+func (signingMethodMLDSA65) Sign(signingString string, key any) ([]byte, error) {
+	sk, ok := key.(*mldsa65.PrivateKey)
+	if !ok || sk == nil {
+		return nil, jwt.ErrInvalidKeyType
+	}
+	sig := make([]byte, mldsa65.SignatureSize)
+	if err := mldsa65.SignTo(sk, []byte(signingString), nil, false, sig); err != nil {
+		return nil, err
+	}
+	return sig, nil
+}
+
+func (signingMethodMLDSA65) Verify(signingString string, sig []byte, key any) error {
+	pk, ok := key.(*mldsa65.PublicKey)
+	if !ok || pk == nil {
+		return jwt.ErrInvalidKeyType
+	}
+	if len(sig) != mldsa65.SignatureSize {
+		return jwt.ErrSignatureInvalid
+	}
+	if !mldsa65.Verify(pk, []byte(signingString), nil, sig) {
+		return jwt.ErrSignatureInvalid
+	}
+	return nil
+}
+
+// JWKSVerifyOption configures optional verification behavior on ParseJWTWithJWKS.
+type JWKSVerifyOption func(*jwksVerifyConfig)
+
+type jwksVerifyConfig struct {
+	allowLegacyClassical bool
+}
+
+// WithLegacyClassicalCrypto explicitly opts into verifying legacy classical
+// JWT algorithms (RS256, RS384, RS512, ES256, ES384, ES512) alongside MLDSA65.
+//
+// WARNING: Classical RSA and ECDSA signatures are quantum-vulnerable and
+// rejected fail-closed by default. Enable this option ONLY for explicit,
+// time-bounded migration windows against legacy issuers.
+func WithLegacyClassicalCrypto() JWKSVerifyOption {
+	return func(c *jwksVerifyConfig) { c.allowLegacyClassical = true }
+}
+
+// JWK represents a JSON Web Key supporting pure post-quantum ML-DSA-65
+// ("kty": "MLDSA", "alg": "MLDSA65", raw base64url public key in "x") as well
+// as legacy classical RSA and EC keys when explicitly opted in.
 type JWK struct {
 	Kty string `json:"kty"`
 	Kid string `json:"kid"`
@@ -27,28 +94,93 @@ type JWK struct {
 	Alg string `json:"alg"`
 	E   string `json:"e"`
 	N   string `json:"n"`
+	Crv string `json:"crv"`
+	X   string `json:"x"`
+	Y   string `json:"y"`
 }
 
-// PublicKey reconstructs the RSA public key from the JWK.
+// PublicKey reconstructs an RSA public key from the JWK.
 func (k *JWK) PublicKey() (*rsa.PublicKey, error) {
 	if k.Kty != "RSA" {
 		return nil, fmt.Errorf("unsupported key type %q, expected RSA", k.Kty)
 	}
 
 	exponent, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(k.E, "="))
-	if err != nil {
-		return nil, fmt.Errorf("decode exponent: %w", err)
+	if err != nil || len(exponent) == 0 || len(exponent) > 8 {
+		return nil, fmt.Errorf("decode exponent: %v", err)
+	}
+	e := 0
+	for _, b := range exponent {
+		e = e<<8 | int(b)
+	}
+	if e < 3 || e%2 == 0 {
+		return nil, fmt.Errorf("invalid RSA exponent %d", e)
 	}
 
 	modulus, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(k.N, "="))
-	if err != nil {
-		return nil, fmt.Errorf("decode modulus: %w", err)
+	if err != nil || len(modulus) == 0 {
+		return nil, fmt.Errorf("decode modulus: %v", err)
 	}
 
 	return &rsa.PublicKey{
-		E: int(big.NewInt(0).SetBytes(exponent).Uint64()),
+		E: e,
 		N: big.NewInt(0).SetBytes(modulus),
 	}, nil
+}
+
+// VerifyKey reconstructs the verification public key for MLDSA, RSA, or EC JWKs.
+func (k *JWK) VerifyKey() (crypto.PublicKey, error) {
+	switch k.Kty {
+	case "MLDSA":
+		if k.Alg != "" && k.Alg != AlgMLDSA65 {
+			return nil, fmt.Errorf("unsupported MLDSA alg %q, expected %s", k.Alg, AlgMLDSA65)
+		}
+		raw, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(k.X, "="))
+		if err != nil {
+			return nil, fmt.Errorf("decode MLDSA public key: %w", err)
+		}
+		if len(raw) != mldsa65.PublicKeySize {
+			return nil, fmt.Errorf("invalid MLDSA65 public key length %d, want %d", len(raw), mldsa65.PublicKeySize)
+		}
+		pk := new(mldsa65.PublicKey)
+		if err := pk.UnmarshalBinary(raw); err != nil {
+			return nil, fmt.Errorf("unmarshal MLDSA65 public key: %w", err)
+		}
+		return pk, nil
+
+	case "RSA":
+		return k.PublicKey()
+
+	case "EC":
+		var curve elliptic.Curve
+		switch k.Crv {
+		case "P-256":
+			curve = elliptic.P256()
+		case "P-384":
+			curve = elliptic.P384()
+		case "P-521":
+			curve = elliptic.P521()
+		default:
+			return nil, fmt.Errorf("unsupported EC curve %q", k.Crv)
+		}
+		xb, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(k.X, "="))
+		if err != nil || len(xb) == 0 {
+			return nil, fmt.Errorf("decode EC x coordinate: %v", err)
+		}
+		yb, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(k.Y, "="))
+		if err != nil || len(yb) == 0 {
+			return nil, fmt.Errorf("decode EC y coordinate: %v", err)
+		}
+		x := big.NewInt(0).SetBytes(xb)
+		y := big.NewInt(0).SetBytes(yb)
+		if !curve.IsOnCurve(x, y) {
+			return nil, errors.New("EC public key point is not on curve")
+		}
+		return &ecdsa.PublicKey{Curve: curve, X: x, Y: y}, nil
+
+	default:
+		return nil, fmt.Errorf("unsupported key type %q", k.Kty)
+	}
 }
 
 // JWKSCache caches fetched JWKS keys with a configurable TTL.
@@ -141,10 +273,15 @@ func (c *JWKSCache) fetchFromRemote(ctx context.Context, jwksURL string) ([]*JWK
 }
 
 // ParseJWTWithJWKS validates a JWT against a JWKS endpoint and returns
-// the verified claims. Supports RS256, RS384, RS512.
+// the verified claims.
+//
+// By default, ParseJWTWithJWKS enforces pure post-quantum ML-DSA-65 ("MLDSA65")
+// signatures ONLY and rejects classical RSA/ECDSA tokens fail-closed. Callers
+// that require classical RS256/RS384/RS512/ES256/ES384/ES512 compatibility
+// during an explicit migration window may opt in with [WithLegacyClassicalCrypto].
 //
 // The jwksCache parameter is optional; pass nil to skip caching (not recommended).
-func ParseJWTWithJWKS(ctx context.Context, token string, jwksURL string, jwksCache *JWKSCache) (jwt.MapClaims, error) {
+func ParseJWTWithJWKS(ctx context.Context, token string, jwksURL string, jwksCache *JWKSCache, opts ...JWKSVerifyOption) (jwt.MapClaims, error) {
 	if token == "" {
 		return nil, errors.New("empty token")
 	}
@@ -152,11 +289,23 @@ func ParseJWTWithJWKS(ctx context.Context, token string, jwksURL string, jwksCac
 		return nil, errors.New("empty JWKS URL")
 	}
 
-	// Parse unverified to extract kid from header.
+	var cfg jwksVerifyConfig
+	for _, opt := range opts {
+		if opt != nil {
+			opt(&cfg)
+		}
+	}
+
+	// Parse unverified to extract kid and alg from header.
 	parser := &jwt.Parser{}
 	unverified, _, err := parser.ParseUnverified(token, jwt.MapClaims{})
 	if err != nil {
 		return nil, fmt.Errorf("jwks: parse unverified: %w", err)
+	}
+
+	alg, _ := unverified.Header["alg"].(string)
+	if !cfg.allowLegacyClassical && alg != AlgMLDSA65 {
+		return nil, fmt.Errorf("jwks: algorithm %q rejected (pure-PQ %s required by default)", alg, AlgMLDSA65)
 	}
 
 	kid, _ := unverified.Header["kid"].(string)
@@ -174,15 +323,35 @@ func ParseJWTWithJWKS(ctx context.Context, token string, jwksURL string, jwksCac
 		return nil, err
 	}
 
-	pubKey, err := key.PublicKey()
-	if err != nil {
-		return nil, fmt.Errorf("jwks: reconstruct public key: %w", err)
+	// Determine allowed methods based on PQ policy and JWK key type.
+	var allowedMethods []string
+	switch key.Kty {
+	case "MLDSA":
+		allowedMethods = []string{AlgMLDSA65}
+	case "RSA":
+		if !cfg.allowLegacyClassical {
+			return nil, fmt.Errorf("jwks: classical RSA key %q rejected (pure-PQ %s required by default)", kid, AlgMLDSA65)
+		}
+		allowedMethods = []string{"RS256", "RS384", "RS512"}
+	case "EC":
+		if !cfg.allowLegacyClassical {
+			return nil, fmt.Errorf("jwks: classical EC key %q rejected (pure-PQ %s required by default)", kid, AlgMLDSA65)
+		}
+		allowedMethods = []string{"ES256", "ES384", "ES512"}
+	default:
+		return nil, fmt.Errorf("jwks: unsupported key type %q", key.Kty)
 	}
 
-	// Determine allowed methods from the key's alg field.
-	allowedMethods := []string{"RS256", "RS384", "RS512"}
 	if key.Alg != "" {
+		if !slices.Contains(allowedMethods, key.Alg) {
+			return nil, fmt.Errorf("jwks: key %q alg %q not permitted for key type %q", kid, key.Alg, key.Kty)
+		}
 		allowedMethods = []string{key.Alg}
+	}
+
+	pubKey, err := key.VerifyKey()
+	if err != nil {
+		return nil, fmt.Errorf("jwks: reconstruct public key: %w", err)
 	}
 
 	// Parse and verify the token.

@@ -240,6 +240,11 @@ const (
 	// so the Base that serves a request and the org its rules and its schema
 	// authority are decided for cannot be two different orgs.
 	StoreKeyTenant = "tenant"
+
+	// StoreKeyAllowLegacyClassicalCrypto opts into verifying legacy classical
+	// RSA/ECDSA JWTs alongside pure post-quantum MLDSA65 when explicitly set
+	// to true. Default is false (pure-PQ MLDSA65 only, fail-closed).
+	StoreKeyAllowLegacyClassicalCrypto = "allowLegacyClassicalCrypto"
 )
 
 // Bases answers which Base serves an org.
@@ -407,7 +412,12 @@ func resolveJWKSToken(e *core.RequestEvent, token, jwksURL string) (*core.Record
 	ctx, cancel := context.WithTimeout(e.Request.Context(), 10*time.Second)
 	defer cancel()
 
-	raw, err := security.ParseJWTWithJWKS(ctx, token, jwksURL, jwksCache)
+	var verifyOpts []security.JWKSVerifyOption
+	if allow, _ := e.App.Store().Get(StoreKeyAllowLegacyClassicalCrypto).(bool); allow {
+		verifyOpts = append(verifyOpts, security.WithLegacyClassicalCrypto())
+	}
+
+	raw, err := security.ParseJWTWithJWKS(ctx, token, jwksURL, jwksCache, verifyOpts...)
 	if err != nil {
 		return nil, fmt.Errorf("jwks validation: %w", err)
 	}

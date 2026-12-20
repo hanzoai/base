@@ -97,6 +97,11 @@ type Config struct {
 	// DefaultTemplates defines collection schemas cloned per org on creation.
 	// If nil, no default org collections are created.
 	DefaultTemplates []CollectionTemplate
+
+	// AllowLegacyClassicalCrypto explicitly opts into verifying legacy classical
+	// RSA/ECDSA IAM JWTs alongside pure post-quantum MLDSA65. Default is false
+	// (pure-PQ MLDSA65 only, fail-closed).
+	AllowLegacyClassicalCrypto bool
 }
 
 // MustRegister registers the platform plugin to the provided app instance
@@ -155,13 +160,14 @@ func Register(app core.App, config Config) error {
 	})
 
 	p := &plugin{
-		app:        app,
-		config:     config,
-		iam:        iamClient,
-		compliance: NewComplianceClient(config.ComplianceEndpoint, config.ComplianceAPIKey),
-		org:        &OrgService{app: app, kms: kmsClient, config: config},
-		orgDB:      NewOrgDB(app, masterKey),
-		jwksURL:    strings.TrimRight(config.IAMEndpoint, "/") + "/v1/iam/.well-known/jwks",
+		app:                        app,
+		config:                     config,
+		iam:                        iamClient,
+		compliance:                 NewComplianceClient(config.ComplianceEndpoint, config.ComplianceAPIKey),
+		org:                        &OrgService{app: app, kms: kmsClient, config: config},
+		orgDB:                      NewOrgDB(app, masterKey),
+		jwksURL:                    strings.TrimRight(config.IAMEndpoint, "/") + "/v1/iam/.well-known/jwks",
+		allowLegacyClassicalCrypto: config.AllowLegacyClassicalCrypto,
 	}
 	p.bases = newBases(p)
 
@@ -317,11 +323,12 @@ type plugin struct {
 	app        core.App
 	config     Config
 	iam        *IAMClient
-	compliance *ComplianceClient
-	org        *OrgService
-	orgDB      *OrgDB
-	bases      *bases
-	jwksURL    string
+	compliance                 *ComplianceClient
+	org                        *OrgService
+	orgDB                      *OrgDB
+	bases                      *bases
+	jwksURL                    string
+	allowLegacyClassicalCrypto bool
 }
 
 // declare is what this plugin states on every Base it opens, the process's own
@@ -341,6 +348,9 @@ func (p *plugin) declare(app core.App) {
 	// equivalent). Base never hosts identity — it only validates.
 	app.Store().Set(apis.StoreKeyExternalAuthOnly, true)
 	app.Store().Set(apis.StoreKeyJWKSURL, p.jwksURL)
+	if p.allowLegacyClassicalCrypto {
+		app.Store().Set(apis.StoreKeyAllowLegacyClassicalCrypto, true)
+	}
 
 	// OrgService is NOT among what a tenant's Base gets. Its methods take an
 	// org as an argument and check nothing, so an extension running on one

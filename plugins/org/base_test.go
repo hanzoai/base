@@ -2,44 +2,43 @@ package org
 
 import (
 	"crypto/rand"
-	"crypto/rsa"
 	"encoding/base64"
 	"encoding/json"
-	"math/big"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/golang-jwt/jwt/v5"
 	"hanzo.ai/base/apis"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tests"
+	"hanzo.ai/base/tools/security"
 )
 
 // issuer is the half of Hanzo IAM a Base actually depends on: a JWKS to verify
 // against, and tokens signed by the matching key.
 type issuer struct {
 	url string
-	key *rsa.PrivateKey
+	key *mldsa65.PrivateKey
 }
 
 func newIssuer(t *testing.T) *issuer {
 	t.Helper()
 
-	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	pub, key, err := mldsa65.GenerateKey(rand.Reader)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	jwks := map[string]any{"keys": []map[string]any{{
-		"kty": "RSA",
+		"kty": "MLDSA",
 		"kid": "iam-test",
-		"alg": "RS256",
+		"alg": security.AlgMLDSA65,
 		"use": "sig",
-		"n":   base64.RawURLEncoding.EncodeToString(key.PublicKey.N.Bytes()),
-		"e":   base64.RawURLEncoding.EncodeToString(big.NewInt(int64(key.PublicKey.E)).Bytes()),
+		"x":   base64.RawURLEncoding.EncodeToString(pub.Bytes()),
 	}}}
 
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -126,7 +125,7 @@ func payload(role, sub string, orgs ...string) jwt.MapClaims {
 func (i *issuer) sign(t *testing.T, p jwt.MapClaims) string {
 	t.Helper()
 
-	jt := jwt.NewWithClaims(jwt.SigningMethodRS256, p)
+	jt := jwt.NewWithClaims(security.SigningMethodMLDSA65, p)
 	jt.Header["kid"] = "iam-test"
 
 	signed, err := jt.SignedString(i.key)
