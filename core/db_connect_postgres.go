@@ -5,9 +5,9 @@ package core
 import (
 	"fmt"
 
-	"hanzo.ai/dbx"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
+	"hanzo.ai/dbx"
 )
 
 // PostgresDBConnect creates a new PostgreSQL database connection.

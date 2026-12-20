@@ -5,9 +5,9 @@ import (
 	"regexp"
 	"strings"
 
-	"hanzo.ai/base/tools/list"
 	"github.com/spf13/cast"
 	"golang.org/x/net/html"
+	"hanzo.ai/base/tools/list"
 )
 
 func init() {

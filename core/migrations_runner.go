@@ -6,9 +6,9 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/spf13/cast"
 	"hanzo.ai/base/tools/osutils"
 	"hanzo.ai/dbx"
-	"github.com/spf13/cast"
 )
 
 var AppMigrations MigrationsList

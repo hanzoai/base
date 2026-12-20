@@ -16,11 +16,11 @@ import (
 	"testing"
 	"time"
 
+	"golang.org/x/sync/errgroup"
 	"hanzo.ai/base/core"
 	_ "hanzo.ai/base/migrations"
 	"hanzo.ai/dbx"
 	"hanzo.ai/sqlite"
-	"golang.org/x/sync/errgroup"
 )
 
 const (

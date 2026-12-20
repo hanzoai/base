@@ -20,10 +20,10 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
+	"github.com/spf13/cobra"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tools/archive"
 	"hanzo.ai/base/tools/osutils"
-	"github.com/spf13/cobra"
 )
 
 // HttpClient is a base HTTP client interface (usually used for test purposes).

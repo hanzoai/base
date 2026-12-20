@@ -9,11 +9,11 @@ import (
 	"strings"
 
 	"github.com/ganigeorgiev/fexpr"
+	"github.com/spf13/cast"
 	"hanzo.ai/base/tools/security"
 	"hanzo.ai/base/tools/store"
 	"hanzo.ai/orm/dialect"
 	"hanzo.ai/orm/query"
-	"github.com/spf13/cast"
 )
 
 // FilterData is a filter expression string following the `fexpr` package grammar.

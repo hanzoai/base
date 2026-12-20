@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"hanzo.ai/base/tools/filesystem"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
+	"hanzo.ai/base/tools/filesystem"
 )
 
 // TestHostPoolIsTheOneBaseUses: a host that hands Base its own PostgreSQL pool

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/spf13/cast"
 	"hanzo.ai/base/tools/inflector"
 	"hanzo.ai/base/tools/security"
-	"github.com/spf13/cast"
 )
 
 const optionsParam = "options"

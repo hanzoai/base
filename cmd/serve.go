@@ -4,9 +4,9 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/spf13/cobra"
 	"hanzo.ai/base/apis"
 	"hanzo.ai/base/core"
-	"github.com/spf13/cobra"
 )
 
 // NewServeCommand creates and returns new command responsible for

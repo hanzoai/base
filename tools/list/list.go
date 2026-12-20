@@ -5,8 +5,8 @@ import (
 	"regexp"
 	"strings"
 
-	"hanzo.ai/base/tools/store"
 	"github.com/spf13/cast"
+	"hanzo.ai/base/tools/store"
 )
 
 var cachedPatterns = store.New[string, *regexp.Regexp](nil)

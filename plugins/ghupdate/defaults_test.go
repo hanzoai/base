@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"hanzo.ai/base/tests"
 	"github.com/spf13/cobra"
+	"hanzo.ai/base/tests"
 )
 
 // `base update` downloads a release archive and REPLACES THE RUNNING

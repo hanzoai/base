@@ -23,10 +23,10 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/spf13/cobra"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tools/inflector"
 	"hanzo.ai/base/tools/osutils"
-	"github.com/spf13/cobra"
 )
 
 // Config defines the config options of the migratecmd plugin.

@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"strings"
 
-	"hanzo.ai/base/tools/list"
 	"golang.org/x/net/html"
+	"hanzo.ai/base/tools/list"
 )
 
 var whitespaceRegex = regexp.MustCompile(`\s+`)

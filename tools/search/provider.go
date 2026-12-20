@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"strings"
 
+	"golang.org/x/sync/errgroup"
 	"hanzo.ai/base/tools/dbutils"
 	"hanzo.ai/base/tools/inflector"
 	"hanzo.ai/orm/query"
-	"golang.org/x/sync/errgroup"
 )
 
 const (

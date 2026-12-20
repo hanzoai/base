@@ -7,10 +7,10 @@ import (
 	"errors"
 	"time"
 
+	"github.com/spf13/cast"
 	"hanzo.ai/base/tools/hook"
 	"hanzo.ai/base/tools/types"
 	"hanzo.ai/dbx"
-	"github.com/spf13/cast"
 )
 
 // A record's history is a row in _history for every create, update and delete,

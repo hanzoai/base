@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/spf13/cast"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tests"
 	"hanzo.ai/base/tools/security"
-	"github.com/spf13/cast"
 )
 
 func TestNewStaticAuthToken(t *testing.T) {

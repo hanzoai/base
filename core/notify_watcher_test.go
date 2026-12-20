@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
+	"golang.org/x/sync/semaphore"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tools/store"
 	"hanzo.ai/dbx"
-	"golang.org/x/sync/semaphore"
 )
 
 func TestNotifyWatcher_SettingsUpdate(t *testing.T) {

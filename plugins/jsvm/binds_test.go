@@ -18,6 +18,7 @@ import (
 
 	"github.com/dop251/goja"
 	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"github.com/spf13/cast"
 	"hanzo.ai/base/apis"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tests"
@@ -25,7 +26,6 @@ import (
 	"hanzo.ai/base/tools/mailer"
 	"hanzo.ai/base/tools/router"
 	"hanzo.ai/base/tools/types"
-	"github.com/spf13/cast"
 )
 
 func testBindsCount(vm *goja.Runtime, namespace string, count int, t *testing.T) {

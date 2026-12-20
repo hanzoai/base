@@ -9,13 +9,13 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/spf13/cast"
 	"hanzo.ai/base/tools/inflector"
 	"hanzo.ai/base/tools/search"
 	"hanzo.ai/base/tools/security"
 	"hanzo.ai/base/tools/types"
 	"hanzo.ai/dbx"
 	"hanzo.ai/orm/dialect"
-	"github.com/spf13/cast"
 )
 
 // filter modifiers

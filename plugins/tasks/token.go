@@ -5,9 +5,9 @@ import (
 	"os"
 	"strings"
 
-	"hanzo.ai/tasks/pkg/sdk/client"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/clientcredentials"
+	"hanzo.ai/tasks/pkg/sdk/client"
 )
 
 // iamTokenSource mints and auto-refreshes a short-lived IAM client_credentials

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"golang.org/x/sync/errgroup"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tools/hook"
 	"hanzo.ai/base/tools/picker"
@@ -18,7 +19,6 @@ import (
 	"hanzo.ai/base/tools/search"
 	"hanzo.ai/base/tools/subscriptions"
 	"hanzo.ai/dbx"
-	"golang.org/x/sync/errgroup"
 )
 
 // note: the chunk size is arbitrary chosen and may change in the future

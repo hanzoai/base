@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"hanzo.ai/base/core"
 	"github.com/spf13/cast"
+	"hanzo.ai/base/core"
 )
 
 // An org admin changes its own org's schema through the same routes a superuser

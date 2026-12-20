@@ -1253,18 +1253,18 @@ func main() {
 
 	gen := tygoja.New(tygoja.Config{
 		Packages: map[string][]string{
-			"github.com/go-ozzo/ozzo-validation/v4":    {"Error"},
-			"hanzo.ai/dbx":                   {"*"},
-			"hanzo.ai/base/tools/security":   {"*"},
-			"hanzo.ai/base/tools/filesystem": {"*"},
-			"hanzo.ai/base/tools/template":   {"*"},
-			"hanzo.ai/base/apis":             {"*"},
-			"hanzo.ai/base/core":             {"*"},
-			"hanzo.ai/base/forms":            {"*"},
-			"hanzo.ai/base":                  {"*"},
-			"path/filepath":                            {"*"},
-			"os":                                       {"*"},
-			"os/exec":                                  {"Command"},
+			"github.com/go-ozzo/ozzo-validation/v4": {"Error"},
+			"hanzo.ai/dbx":                          {"*"},
+			"hanzo.ai/base/tools/security":          {"*"},
+			"hanzo.ai/base/tools/filesystem":        {"*"},
+			"hanzo.ai/base/tools/template":          {"*"},
+			"hanzo.ai/base/apis":                    {"*"},
+			"hanzo.ai/base/core":                    {"*"},
+			"hanzo.ai/base/forms":                   {"*"},
+			"hanzo.ai/base":                         {"*"},
+			"path/filepath":                         {"*"},
+			"os":                                    {"*"},
+			"os/exec":                               {"Command"},
 		},
 		FieldNameFormatter: func(s string) string {
 			return mapper.FieldName(nil, reflect.StructField{Name: s})

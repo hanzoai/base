@@ -4,10 +4,10 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/spf13/cast"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/modules"
 	"hanzo.ai/base/tools/router"
-	"github.com/spf13/cast"
 )
 
 // bindModuleApi registers the module routes: which modules this Base offers,

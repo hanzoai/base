@@ -6,12 +6,12 @@ import (
 	"net/http"
 	"time"
 
+	"golang.org/x/crypto/acme/autocert"
 	"hanzo.ai/base/tools/hook"
 	"hanzo.ai/base/tools/mailer"
 	"hanzo.ai/base/tools/router"
 	"hanzo.ai/base/tools/search"
 	"hanzo.ai/base/tools/subscriptions"
-	"golang.org/x/crypto/acme/autocert"
 )
 
 type HookTagger interface {

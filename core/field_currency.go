@@ -5,9 +5,9 @@ import (
 	"strings"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"golang.org/x/text/currency"
 	"hanzo.ai/base/core/validators"
 	"hanzo.ai/base/tools/types"
-	"golang.org/x/text/currency"
 )
 
 func init() {

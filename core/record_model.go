@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"github.com/spf13/cast"
 	"hanzo.ai/base/core/validators"
 	"hanzo.ai/base/tools/dbutils"
 	"hanzo.ai/base/tools/filesystem"
@@ -21,7 +22,6 @@ import (
 	"hanzo.ai/base/tools/store"
 	"hanzo.ai/base/tools/types"
 	"hanzo.ai/dbx"
-	"github.com/spf13/cast"
 )
 
 // used as a workaround by some fields for persisting local state between various events

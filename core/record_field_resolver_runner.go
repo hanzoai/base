@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/spf13/cast"
 	"hanzo.ai/base/tools/dbutils"
 	"hanzo.ai/base/tools/inflector"
 	"hanzo.ai/base/tools/list"
@@ -16,7 +17,6 @@ import (
 	"hanzo.ai/base/tools/security"
 	"hanzo.ai/dbx"
 	"hanzo.ai/orm/query"
-	"github.com/spf13/cast"
 )
 
 // maxNestedRels defines the max allowed nested relations depth.

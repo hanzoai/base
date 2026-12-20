@@ -1,9 +1,9 @@
 package apis
 
 import (
+	"github.com/spf13/cast"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tools/security"
-	"github.com/spf13/cast"
 )
 
 func recordAuthRefresh(e *core.RequestEvent) error {

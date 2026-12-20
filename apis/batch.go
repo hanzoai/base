@@ -15,11 +15,11 @@ import (
 	"time"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"github.com/spf13/cast"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tools/filesystem"
 	"hanzo.ai/base/tools/router"
 	"hanzo.ai/base/tools/types"
-	"github.com/spf13/cast"
 )
 
 func bindBatchApi(app core.App, rg *router.RouterGroup[*core.RequestEvent]) {

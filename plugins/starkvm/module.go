@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"sync"
 
-	"hanzo.ai/plugin/extruntime"
 	"go.starlark.net/starlark"
+	"hanzo.ai/plugin/extruntime"
 )
 
 // module is one loaded starlark extension. The source is parsed and

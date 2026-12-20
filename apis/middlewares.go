@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/spf13/cast"
 	"hanzo.ai/authz"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tools/claims"
@@ -23,7 +24,6 @@ import (
 	"hanzo.ai/base/tools/router"
 	"hanzo.ai/base/tools/routine"
 	"hanzo.ai/base/tools/security"
-	"github.com/spf13/cast"
 )
 
 // Common request event store keys used by the middlewares and api handlers.

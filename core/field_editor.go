@@ -4,9 +4,9 @@ import (
 	"context"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"hanzo.ai/base/core/validators"
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/spf13/cast"
+	"hanzo.ai/base/core/validators"
 )
 
 func init() {

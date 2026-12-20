@@ -19,6 +19,8 @@ import (
 	"github.com/dop251/goja"
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/spf13/cast"
+	"github.com/spf13/cobra"
 	"hanzo.ai/base/apis"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/forms"
@@ -32,8 +34,6 @@ import (
 	"hanzo.ai/base/tools/subscriptions"
 	"hanzo.ai/base/tools/types"
 	"hanzo.ai/dbx"
-	"github.com/spf13/cast"
-	"github.com/spf13/cobra"
 )
 
 // hooksBinds adds wrapped "on*" hook methods by reflecting on core.App.

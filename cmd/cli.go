@@ -1,8 +1,8 @@
 package cmd
 
 import (
-	"hanzo.ai/base/cmd/cli"
 	"github.com/spf13/cobra"
+	"hanzo.ai/base/cmd/cli"
 )
 
 // Version is set at build time via ldflags.

@@ -26,8 +26,8 @@ import (
 	"strconv"
 	"sync"
 
-	"hanzo.ai/plugin/extruntime"
 	"go.starlark.net/syntax"
+	"hanzo.ai/plugin/extruntime"
 )
 
 // defaultPoolSize is the number of pre-warmed *starlark.Thread instances
