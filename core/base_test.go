@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 	"slices"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -568,4 +569,93 @@ func TestBaseAppTriggerOnTerminate(t *testing.T) {
 	app.OnTerminate().Trigger(event)
 	app.OnTerminate().Trigger(event)
 	app.OnTerminate().Trigger(event)
+}
+
+func TestBaseAppBootstrapSkipMigrations(t *testing.T) {
+	dataDir := t.TempDir()
+
+	// Seed the database with normal Bootstrap so tables, collections, and settings exist.
+	seedApp := core.NewBaseApp(core.BaseAppConfig{
+		DataDir: dataDir,
+	})
+	if err := seedApp.Bootstrap(); err != nil {
+		t.Fatalf("seed Bootstrap: %v", err)
+	}
+	seedApp.Settings().Meta.AppName = "skip-migrations-app"
+	if err := seedApp.Save(seedApp.Settings()); err != nil {
+		t.Fatalf("save settings: %v", err)
+	}
+	if err := seedApp.ResetBootstrapState(); err != nil {
+		t.Fatalf("reset seed app: %v", err)
+	}
+
+	// Register sentinel system and app migrations without mutating original slices.
+	origSys := core.SystemMigrations
+	origApp := core.AppMigrations
+	t.Cleanup(func() {
+		core.SystemMigrations = origSys
+		core.AppMigrations = origApp
+	})
+
+	var sysRan, appRan atomic.Int32
+	var sysList core.MigrationsList
+	for _, m := range origSys.Items() {
+		sysList.Add(m)
+	}
+	sysList.Add(&core.Migration{
+		File: "9999999999_sentinel_skip_sys",
+		Up: func(txApp core.App) error {
+			sysRan.Add(1)
+			return nil
+		},
+	})
+	core.SystemMigrations = sysList
+
+	var appList core.MigrationsList
+	for _, m := range origApp.Items() {
+		appList.Add(m)
+	}
+	appList.Add(&core.Migration{
+		File: "9999999999_sentinel_skip_app",
+		Up: func(txApp core.App) error {
+			appRan.Add(1)
+			return nil
+		},
+	})
+	core.AppMigrations = appList
+
+	app := core.NewBaseApp(core.BaseAppConfig{
+		DataDir:        dataDir,
+		SkipMigrations: true,
+	})
+	defer app.ResetBootstrapState()
+
+	if err := app.Bootstrap(); err != nil {
+		t.Fatalf("SkipMigrations Bootstrap: %v", err)
+	}
+	if !app.IsBootstrapped() {
+		t.Fatal("expected app to be bootstrapped")
+	}
+	if err := app.RunSystemMigrations(); err != nil {
+		t.Fatalf("RunSystemMigrations: %v", err)
+	}
+	if err := app.RunAppMigrations(); err != nil {
+		t.Fatalf("RunAppMigrations: %v", err)
+	}
+	if err := app.RunAllMigrations(); err != nil {
+		t.Fatalf("RunAllMigrations: %v", err)
+	}
+
+	if sysRan.Load() != 0 {
+		t.Fatalf("expected system migrations to be skipped, ran %d times", sysRan.Load())
+	}
+	if appRan.Load() != 0 {
+		t.Fatalf("expected app migrations to be skipped, ran %d times", appRan.Load())
+	}
+	if app.Store().Get(core.StoreKeyCachedCollections) == nil {
+		t.Fatal("expected ReloadCachedCollections to populate cached collections")
+	}
+	if got := app.Settings().Meta.AppName; got != "skip-migrations-app" {
+		t.Fatalf("expected ReloadSettings AppName=%q, got %q", "skip-migrations-app", got)
+	}
 }

@@ -128,9 +128,14 @@ func (r *MigrationsRunner) Up() ([]string, error) {
 
 	err := r.app.AuxRunInTransaction(func(txApp App) error {
 		return txApp.RunInTransaction(func(txApp App) error {
+			appliedSet, err := r.appliedMigrations(txApp)
+			if err != nil {
+				return err
+			}
+
 			for _, m := range r.migrationsList.Items() {
 				// applied migrations check
-				if r.isMigrationApplied(txApp, m.File) {
+				if appliedSet[m.File] {
 					if m.ReapplyCondition == nil {
 						continue // no need to reapply
 					}
@@ -146,6 +151,7 @@ func (r *MigrationsRunner) Up() ([]string, error) {
 					// clear previous history stored entry
 					// (it will be recreated after successful execution)
 					r.saveRevertedMigration(txApp, m.File)
+					delete(appliedSet, m.File)
 				}
 
 				// ignore empty Up action
@@ -159,6 +165,7 @@ func (r *MigrationsRunner) Up() ([]string, error) {
 					return fmt.Errorf("failed to save applied migration info for %s: %w", m.File, err)
 				}
 
+				appliedSet[m.File] = true
 				applied = append(applied, m.File)
 			}
 
@@ -262,16 +269,22 @@ func (r *MigrationsRunner) initMigrationsTable() error {
 	return err
 }
 
-func (r *MigrationsRunner) isMigrationApplied(txApp App, file string) bool {
-	var exists int
+func (r *MigrationsRunner) appliedMigrations(txApp App) (map[string]bool, error) {
+	var files []string
 
-	err := txApp.DB().Select("(1)").
+	err := txApp.DB().Select("file").
 		From(r.tableName).
-		Where(dbx.HashExp{"file": file}).
-		Limit(1).
-		Row(&exists)
+		Column(&files)
+	if err != nil {
+		return nil, err
+	}
 
-	return err == nil && exists > 0
+	applied := make(map[string]bool, len(files))
+	for _, f := range files {
+		applied[f] = true
+	}
+
+	return applied, nil
 }
 
 func (r *MigrationsRunner) saveAppliedMigration(txApp App, file string) error {

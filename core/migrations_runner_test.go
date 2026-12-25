@@ -1,8 +1,12 @@
 package core_test
 
 import (
+	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
+	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -196,6 +200,75 @@ func TestMigrationsRunnerRemoveMissingAppliedMigrations(t *testing.T) {
 
 	if isMigrationApplied(app, "2_test") {
 		t.Fatalf("Expected 2_test migration to NOT be applied")
+	}
+}
+
+func TestMigrationsRunnerUpBatchesAppliedLookup(t *testing.T) {
+	t.Parallel()
+
+	app, _ := tests.NewTestApp()
+	defer app.Cleanup()
+
+	const total = 10
+	l := core.MigrationsList{}
+	var ran []string
+	for i := 1; i <= total; i++ {
+		name := fmt.Sprintf("%02d_batched_test", i)
+		l.Register(func(txApp core.App) error {
+			ran = append(ran, name)
+			return nil
+		}, nil, name)
+	}
+
+	// Mark the first 8 migrations already applied.
+	for i := 1; i <= 8; i++ {
+		_, err := app.DB().Insert(core.DefaultMigrationsTable, dbx.Params{
+			"file":    fmt.Sprintf("%02d_batched_test", i),
+			"applied": time.Now().UnixMicro() + int64(i),
+		}).Execute()
+		if err != nil {
+			t.Fatalf("insert migration %d: %v", i, err)
+		}
+	}
+
+	var selectCount atomic.Int64
+	logFn := func(_ context.Context, _ time.Duration, q string, _ *sql.Rows, _ error) {
+		low := strings.ToLower(q)
+		if strings.Contains(low, "select") && strings.Contains(low, core.DefaultMigrationsTable) {
+			selectCount.Add(1)
+		}
+	}
+	app.ConcurrentDB().(*dbx.DB).QueryLogFunc = logFn
+	app.NonconcurrentDB().(*dbx.DB).QueryLogFunc = logFn
+
+	runner := core.NewMigrationsRunner(app, l)
+
+	applied, err := runner.Up()
+	if err != nil {
+		t.Fatalf("first Up(): %v", err)
+	}
+	if len(applied) != 2 || applied[0] != "09_batched_test" || applied[1] != "10_batched_test" {
+		t.Fatalf("applied = %v, want [09_batched_test 10_batched_test]", applied)
+	}
+	if len(ran) != 2 || ran[0] != "09_batched_test" || ran[1] != "10_batched_test" {
+		t.Fatalf("ran = %v, want [09_batched_test 10_batched_test]", ran)
+	}
+	if got := selectCount.Load(); got != 1 {
+		t.Fatalf("expected 1 batched SELECT on %s, got %d", core.DefaultMigrationsTable, got)
+	}
+
+	// Second Up() with all 10 applied must still execute exactly 1 SELECT and apply 0 migrations.
+	selectCount.Store(0)
+	ran = nil
+	applied, err = runner.Up()
+	if err != nil {
+		t.Fatalf("second Up(): %v", err)
+	}
+	if len(applied) != 0 || len(ran) != 0 {
+		t.Fatalf("second Up() applied=%v ran=%v, want empty", applied, ran)
+	}
+	if got := selectCount.Load(); got != 1 {
+		t.Fatalf("second Up() expected 1 batched SELECT on %s, got %d", core.DefaultMigrationsTable, got)
 	}
 }
 

@@ -84,6 +84,9 @@ type Config struct {
 
 	// BackupFiles hands Base the filesystem its backups are kept in.
 	BackupFiles func() (*filesystem.System, error)
+
+	// SkipMigrations skips boot/startup migrations; see core.BaseAppConfig.
+	SkipMigrations bool
 }
 
 // New creates a new Base instance with the default configuration.
@@ -174,6 +177,7 @@ func NewWithConfig(config Config) *Base {
 		AuxDB:            config.AuxDB,
 		Files:            config.Files,
 		BackupFiles:      config.BackupFiles,
+		SkipMigrations:   config.SkipMigrations,
 	})
 
 	// hide the default help command (allow only `--help` flag)

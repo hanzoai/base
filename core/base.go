@@ -114,6 +114,11 @@ type BaseAppConfig struct {
 	// are encrypted with HKDF-derived keys.
 	// Can be set via MASTER_KEY environment variable (hex-encoded).
 	MasterKey []byte
+
+	// SkipMigrations skips RunSystemMigrations/RunAppMigrations/RunAllMigrations
+	// during Bootstrap and startup when the caller knows the schema is already
+	// migrated. ReloadCachedCollections and ReloadSettings still run in Bootstrap.
+	SkipMigrations bool
 }
 
 // ensures that the BaseApp implements the App interface.
@@ -513,8 +518,10 @@ func (app *BaseApp) Bootstrap() error {
 			return err
 		}
 
-		if err := app.RunSystemMigrations(); err != nil {
-			return err
+		if !app.config.SkipMigrations {
+			if err := app.RunSystemMigrations(); err != nil {
+				return err
+			}
 		}
 
 		if err := app.ReloadCachedCollections(); err != nil {
@@ -931,12 +938,18 @@ func (app *BaseApp) Restart() error {
 
 // RunSystemMigrations applies all new migrations registered in the [core.SystemMigrations] list.
 func (app *BaseApp) RunSystemMigrations() error {
+	if app.config.SkipMigrations {
+		return nil
+	}
 	_, err := NewMigrationsRunner(app, SystemMigrations).Up()
 	return err
 }
 
 // RunAppMigrations applies all new migrations registered in the [core.AppMigrations] list.
 func (app *BaseApp) RunAppMigrations() error {
+	if app.config.SkipMigrations {
+		return nil
+	}
 	_, err := NewMigrationsRunner(app, AppMigrations).Up()
 	return err
 }
@@ -944,6 +957,9 @@ func (app *BaseApp) RunAppMigrations() error {
 // RunAllMigrations applies all system and app migrations
 // (aka. from both [core.SystemMigrations] and [core.AppMigrations]).
 func (app *BaseApp) RunAllMigrations() error {
+	if app.config.SkipMigrations {
+		return nil
+	}
 	list := MigrationsList{}
 	list.Copy(SystemMigrations)
 	list.Copy(AppMigrations)
