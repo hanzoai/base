@@ -50,7 +50,7 @@ const (
 // This is a convenience function that creates a one-off HTTP request. For
 // production use with caching, use the IAMClient returned by NewIAMClient.
 func ValidateIAMToken(token string, config Config) (*IAMUser, error) {
-	endpoint, client := resolveIAM(config.IAMEndpoint, 10*time.Second)
+	endpoint, client := resolveIAM(readAddress(config), 10*time.Second)
 
 	req, err := http.NewRequest("GET", endpoint+"/v1/iam/oauth/userinfo", nil)
 	if err != nil {

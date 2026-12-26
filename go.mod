@@ -53,7 +53,7 @@ require (
 	lux.network/metric v1.11.5
 	lux.network/zap v1.2.13
 	rogchap.com/v8go v0.9.0
-	zap-proto.io/http v0.3.13
+	zap-proto.io/http v0.3.14
 	zap-proto.io/zip v1.37.51
 )
 
@@ -154,6 +154,7 @@ require (
 	google.golang.org/protobuf v1.36.12-0.20260120151049-f2248ac996af // indirect
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1 // indirect
 	hanzo.ai/csqlite v0.1.4 // indirect
+	hanzo.ai/s3 v1.0.50 // indirect
 	hanzo.ai/sqlcipher v0.1.2 // indirect
 	lux.network/accel v1.3.4 // indirect
 	lux.network/address v1.1.3 // indirect
@@ -183,7 +184,7 @@ require (
 	modernc.org/memory v1.11.0 // indirect
 	modernc.org/sqlite v1.51.0 // indirect
 	zap-proto.io/fiber/v3 v3.4.2 // indirect
-	zap-proto.io/go v1.9.5 // indirect
+	zap-proto.io/go v1.9.10 // indirect
 	zap-proto.io/mcp v1.0.7 // indirect
 )
 

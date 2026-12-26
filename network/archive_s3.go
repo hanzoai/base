@@ -38,6 +38,12 @@ type s3Upload struct {
 }
 
 func newS3Archive(ctx context.Context, bucket, svcPrefix string, cfg ArchiveConfig, m *ArchiveMetrics) (*s3Archive, error) {
+	if zapAddr, useZAP, err := resolveS3ZAPEndpoint(); useZAP {
+		if err != nil {
+			return nil, err
+		}
+		return newS3ZAPArchive(ctx, zapAddr, bucket, svcPrefix, cfg, m, nil)
+	}
 	endpoint, secure, err := resolveS3Endpoint()
 	if err != nil {
 		return nil, err

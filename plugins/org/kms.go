@@ -161,6 +161,10 @@ func NewKMSClient(endpoint, clientID, clientSecret string) (*KMSClient, error) {
 				"kms: %q is the HTTP door and it authenticates an IAM application — "+
 					"set IAM_CLIENT_ID and IAM_CLIENT_SECRET", endpoint)
 		}
+	case strings.HasPrefix(low, zapPurePQScheme):
+		c.addr = strings.TrimSuffix(ep[len(zapPurePQScheme):], "/")
+	case strings.HasPrefix(low, zapPQScheme):
+		c.addr = strings.TrimSuffix(ep[len(zapPQScheme):], "/")
 	case strings.HasPrefix(low, zapScheme):
 		c.addr = strings.TrimSuffix(ep[len(zapScheme):], "/")
 	default:

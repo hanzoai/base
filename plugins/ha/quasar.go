@@ -2,6 +2,7 @@ package ha
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -14,6 +15,7 @@ import (
 	"time"
 
 	"hanzo.ai/ha"
+	"zap-proto.io/go/transport"
 
 	luxlog "lux.network/log"
 )
@@ -77,12 +79,18 @@ type QuasarWriter struct {
 	readyOnce sync.Once
 	started   atomic.Bool
 	lastSize  atomic.Int32 // last logged live-member count
+
+	zapMu    sync.Mutex
+	zapSrv   *transport.Server
+	zapConns map[string]transport.Conn
 }
 
 type QuasarConfig struct {
 	NodeID            string
-	LocalTarget       string   // this node's reachable URL
-	Peers             []string // peer base URLs
+	LocalTarget       string      // this node's reachable URL
+	Peers             []string    // peer URLs (zap+pq://host:port for Pure-PQ binary ZAP, or http(s):// fallback)
+	ZAPListenAddr     string      // optional Pure-PQ mTLS 1.3 binary ZAP heartbeat listen address
+	ZAPTLSConfig      *tls.Config // optional Pure-PQ TLS config (falls back to HA_ZAP_TLS_* / HANZO_ZAP_TLS_* / HANZO_PQ_TLS_DIR)
 	HeartbeatInterval time.Duration
 	LeaseTimeout      time.Duration
 }
@@ -107,6 +115,11 @@ func NewQuasarWriter(cfg QuasarConfig) (*QuasarWriter, error) {
 		closeCh: make(chan struct{}),
 		ready:   make(chan struct{}, 1),
 	}
+	if cfg.ZAPListenAddr != "" {
+		if _, err := w.ListenZAP(cfg.ZAPListenAddr, cfg.ZAPTLSConfig); err != nil {
+			return nil, fmt.Errorf("ha: listen zap %s: %w", cfg.ZAPListenAddr, err)
+		}
+	}
 	w.start()
 	return w, nil
 }
@@ -118,7 +131,10 @@ func (w *QuasarWriter) start() {
 	go w.loop()
 }
 
-func (w *QuasarWriter) Close()                   { close(w.closeCh) }
+func (w *QuasarWriter) Close() {
+	close(w.closeCh)
+	w.closeZAP()
+}
 func (w *QuasarWriter) Ready() <-chan struct{}   { return w.ready }
 func (w *QuasarWriter) IsWriter(key string) bool { return w.writerID(key) == w.cfg.NodeID }
 
@@ -206,6 +222,10 @@ func (w *QuasarWriter) loop() {
 }
 
 func (w *QuasarWriter) beat(client *http.Client, peer string) {
+	if isZAPPeer(peer) {
+		_ = w.beatZAP(peer)
+		return
+	}
 	endpoint := peer + "/_ha/heartbeat"
 	body, _ := json.Marshal(heartbeat{NodeID: w.cfg.NodeID, Target: w.cfg.LocalTarget})
 	req, err := http.NewRequestWithContext(context.Background(), http.MethodPost, endpoint, strings.NewReader(string(body)))
