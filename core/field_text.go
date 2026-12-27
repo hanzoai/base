@@ -374,23 +374,27 @@ func (f *TextField) hasZeroValue(record *Record) bool {
 
 // FindSetter implements the [SetterFinder] interface.
 func (f *TextField) FindSetter(key string) SetterFunc {
-	switch key {
-	case f.Name:
-		return func(record *Record, raw any) {
-			record.SetRaw(f.Name, cast.ToString(raw))
-		}
-	case f.Name + autogenerateModifier:
-		return func(record *Record, raw any) {
-			v := cast.ToString(raw)
-
-			if f.AutogeneratePattern != "" {
-				generated, _ := security.RandomStringByRegex(f.AutogeneratePattern)
-				v += generated
-			}
-
-			record.SetRaw(f.Name, v)
-		}
-	default:
-		return nil
+	if key == f.Name {
+		return f.setValue
 	}
+	n := len(f.Name)
+	if len(key) == n+len(autogenerateModifier) && key[:n] == f.Name && key[n:] == autogenerateModifier {
+		return f.setAutogenerateValue
+	}
+	return nil
+}
+
+func (f *TextField) setValue(record *Record, raw any) {
+	record.SetRaw(f.Name, cast.ToString(raw))
+}
+
+func (f *TextField) setAutogenerateValue(record *Record, raw any) {
+	v := cast.ToString(raw)
+
+	if f.AutogeneratePattern != "" {
+		generated, _ := security.RandomStringByRegex(f.AutogeneratePattern)
+		v += generated
+	}
+
+	record.SetRaw(f.Name, v)
 }

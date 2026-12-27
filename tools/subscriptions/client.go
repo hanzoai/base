@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/spf13/cast"
 	"hanzo.ai/base/tools/inflector"
@@ -85,7 +86,7 @@ type DefaultClient struct {
 	channel       chan Message
 	id            string
 	mu            sync.RWMutex
-	isDiscarded   bool
+	isDiscarded   atomic.Bool
 }
 
 // NewDefaultClient creates and returns a new DefaultClient instance.
@@ -100,18 +101,19 @@ func NewDefaultClient() *DefaultClient {
 
 // Id implements the [Client.Id] interface method.
 func (c *DefaultClient) Id() string {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-
 	return c.id
 }
 
 // Channel implements the [Client.Channel] interface method.
 func (c *DefaultClient) Channel() chan Message {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-
 	return c.channel
+}
+
+func hasSubscriptionPrefix(sub, prefix string) bool {
+	if len(prefix) <= len(sub) {
+		return strings.HasPrefix(sub, prefix)
+	}
+	return len(prefix) == len(sub)+1 && prefix[len(sub)] == '?' && prefix[:len(sub)] == sub
 }
 
 // Subscriptions implements the [Client.Subscriptions] interface method.
@@ -133,13 +135,16 @@ func (c *DefaultClient) Subscriptions(prefixes ...string) map[string]Subscriptio
 		return result
 	}
 
-	result := make(map[string]SubscriptionOptions)
+	var result map[string]SubscriptionOptions
 
 	for _, prefix := range prefixes {
 		for s, options := range c.subscriptions {
 			// "?" ensures that the options query start character is always there
 			// so that it can be used as an end separator when looking only for the main subscription topic
-			if strings.HasPrefix(s+"?", prefix) {
+			if hasSubscriptionPrefix(s, prefix) {
+				if result == nil {
+					result = make(map[string]SubscriptionOptions)
+				}
 				result[s] = options
 			}
 		}
@@ -158,6 +163,14 @@ func (c *DefaultClient) Subscribe(subs ...string) {
 	for _, s := range subs {
 		if s == "" {
 			continue // skip empty
+		}
+
+		if !strings.Contains(s, "?") {
+			c.subscriptions[s] = SubscriptionOptions{
+				Query:   map[string]string{},
+				Headers: map[string]string{},
+			}
+			continue
 		}
 
 		// extract subscription options (if any)
@@ -253,21 +266,18 @@ func (c *DefaultClient) Discard() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	if c.isDiscarded {
+	if c.isDiscarded.Load() {
 		return
 	}
 
 	close(c.channel)
 
-	c.isDiscarded = true
+	c.isDiscarded.Store(true)
 }
 
 // IsDiscarded implements the [Client.IsDiscarded] interface method.
 func (c *DefaultClient) IsDiscarded() bool {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-
-	return c.isDiscarded
+	return c.isDiscarded.Load()
 }
 
 // Send sends the specified message to the client's channel (if not discarded).

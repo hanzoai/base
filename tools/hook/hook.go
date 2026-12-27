@@ -3,6 +3,7 @@ package hook
 import (
 	"sort"
 	"sync"
+	"sync/atomic"
 
 	"hanzo.ai/base/tools/security"
 )
@@ -52,8 +53,21 @@ type Handler[T Resolver] struct {
 //
 //	h.Trigger(&CustomEvent{ SomeField: 123 })
 type Hook[T Resolver] struct {
-	handlers []*Handler[T]
-	mu       sync.RWMutex
+	handlers    []*Handler[T]
+	cachedFuncs atomic.Pointer[[]func(T) error]
+	mu          sync.RWMutex
+}
+
+func (h *Hook[T]) syncCacheLocked() {
+	if len(h.handlers) == 0 {
+		h.cachedFuncs.Store(nil)
+		return
+	}
+	funcs := make([]func(T) error, len(h.handlers))
+	for i, handler := range h.handlers {
+		funcs[i] = handler.Func
+	}
+	h.cachedFuncs.Store(&funcs)
 }
 
 // Bind registers the provided handler to the current hooks queue.
@@ -100,6 +114,8 @@ func (h *Hook[T]) Bind(handler *Handler[T]) string {
 		return h.handlers[i].Priority < h.handlers[j].Priority
 	})
 
+	h.syncCacheLocked()
+
 	return handler.Id
 }
 
@@ -125,6 +141,8 @@ func (h *Hook[T]) Unbind(idsToRemove ...string) {
 			}
 		}
 	}
+
+	h.syncCacheLocked()
 }
 
 // UnbindAll removes all registered handlers.
@@ -133,14 +151,15 @@ func (h *Hook[T]) UnbindAll() {
 	defer h.mu.Unlock()
 
 	h.handlers = nil
+	h.cachedFuncs.Store(nil)
 }
 
 // Length returns to total number of registered hook handlers.
 func (h *Hook[T]) Length() int {
-	h.mu.RLock()
-	defer h.mu.RUnlock()
-
-	return len(h.handlers)
+	if p := h.cachedFuncs.Load(); p != nil {
+		return len(*p)
+	}
+	return 0
 }
 
 // Trigger executes all registered hook handlers one by one
@@ -151,26 +170,48 @@ func (h *Hook[T]) Length() int {
 //
 // NB! Each hook handler must call event.Next() in order the hook chain to proceed.
 func (h *Hook[T]) Trigger(event T, oneOffHandlerFuncs ...func(T) error) error {
-	h.mu.RLock()
-	handlers := make([]func(T) error, 0, len(h.handlers)+len(oneOffHandlerFuncs))
-	for _, handler := range h.handlers {
-		handlers = append(handlers, handler.Func)
+	var handlers []func(T) error
+	if p := h.cachedFuncs.Load(); p != nil {
+		handlers = *p
 	}
-	handlers = append(handlers, oneOffHandlerFuncs...)
-	h.mu.RUnlock()
+
+	n := len(handlers)
+	total := n + len(oneOffHandlerFuncs)
 
 	event.setNextFunc(nil) // reset in case the event is being reused
 
-	for i := len(handlers) - 1; i >= 0; i-- {
-		i := i
-		old := event.nextFunc()
-		event.setNextFunc(func() error {
-			event.setNextFunc(old)
-			return handlers[i](event)
-		})
+	if total == 0 {
+		return nil
 	}
 
-	return event.Next()
+	if total == 1 {
+		if n == 1 {
+			return handlers[0](event)
+		}
+		return oneOffHandlerFuncs[0](event)
+	}
+
+	idx := 0
+	var next func() error
+	next = func() error {
+		if idx >= total {
+			event.setNextFunc(nil)
+			return nil
+		}
+		i := idx
+		idx++
+		if idx < total {
+			event.setNextFunc(next)
+		} else {
+			event.setNextFunc(nil)
+		}
+		if i < n {
+			return handlers[i](event)
+		}
+		return oneOffHandlerFuncs[i-n](event)
+	}
+
+	return next()
 }
 
 func generateHookId() string {

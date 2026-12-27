@@ -302,18 +302,24 @@ func (f *RelationField) checkCollectionId(app App, collection *Collection) valid
 
 // FindSetter implements [SetterFinder] interface method.
 func (f *RelationField) FindSetter(key string) SetterFunc {
-	switch key {
-	case f.Name:
+	if key == f.Name {
 		return f.setValue
-	case "+" + f.Name:
-		return f.prependValue
-	case f.Name + "+":
-		return f.appendValue
-	case f.Name + "-":
-		return f.subtractValue
-	default:
-		return nil
 	}
+	n := len(f.Name)
+	if len(key) == n+1 {
+		if key[0] == '+' && key[1:] == f.Name {
+			return f.prependValue
+		}
+		if key[:n] == f.Name {
+			switch key[n] {
+			case '+':
+				return f.appendValue
+			case '-':
+				return f.subtractValue
+			}
+		}
+	}
+	return nil
 }
 
 func (f *RelationField) setValue(record *Record, raw any) {

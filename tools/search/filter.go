@@ -4,14 +4,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"regexp"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 
 	"github.com/ganigeorgiev/fexpr"
 	"github.com/spf13/cast"
 	"hanzo.ai/base/tools/security"
-	"hanzo.ai/base/tools/store"
 	"hanzo.ai/orm/dialect"
 	"hanzo.ai/orm/query"
 )
@@ -28,9 +28,19 @@ import (
 //	expr, err := filter.BuildExpr(resolver, query.Params{"min": 100, "max": 200})
 type FilterData string
 
-// parsedFilterData holds a cache with previously parsed filter data expressions
-// (initialized with some preallocated empty data map)
-var parsedFilterData = store.New(make(map[string][]fexpr.ExprGroup, 50))
+// parsedFilterData holds a cache with previously parsed filter data expressions.
+var (
+	parsedFilterData      sync.Map
+	parsedFilterDataCount atomic.Int64
+	placeholderSeq        atomic.Uint64
+)
+
+func nextTokenPlaceholder() string {
+	var buf [16]byte
+	buf[0] = 't'
+	b := strconv.AppendUint(buf[:1], placeholderSeq.Add(1), 36)
+	return string(b)
+}
 
 // BuildExpr parses the current filter data and returns a new db WHERE expression.
 //
@@ -63,22 +73,12 @@ func (f FilterData) BuildExprWithLimit(
 	// placeholder ("{:b}") was rewritten inside its own quotes, and a quote in
 	// that second value closed the first one's string: a bound value could add
 	// conditions of its own to the filter.
-	if len(placeholderReplacements) > 0 {
-		raw = placeholderRegex.ReplaceAllStringFunc(raw, func(m string) string {
-			key := m[2 : len(m)-1]
-			for _, p := range placeholderReplacements {
-				if value, ok := p[key]; ok {
-					return placeholderLiteral(value)
-				}
-			}
-			return m
-		})
+	if len(placeholderReplacements) > 0 && strings.Contains(raw, "{:") {
+		raw = replaceFilterPlaceholders(raw, placeholderReplacements)
 	}
 
-	cacheKey := raw + "/" + strconv.Itoa(maxExpressions)
-
-	if data, ok := parsedFilterData.GetOk(cacheKey); ok {
-		return buildParsedFilterExpr(data, fieldResolver, &maxExpressions)
+	if cached, ok := parsedFilterData.Load(raw); ok {
+		return buildParsedFilterExpr(cached.([]fexpr.ExprGroup), fieldResolver, &maxExpressions)
 	}
 
 	data, err := fexpr.Parse(raw)
@@ -95,13 +95,63 @@ func (f FilterData) BuildExprWithLimit(
 
 	// store in cache
 	// (the limit size is arbitrary and it is there to prevent the cache growing too big)
-	parsedFilterData.SetIfLessThanLimit(cacheKey, data, 500)
+	if parsedFilterDataCount.Load() < 500 {
+		if _, loaded := parsedFilterData.LoadOrStore(raw, data); !loaded {
+			parsedFilterDataCount.Add(1)
+		}
+	}
 
 	return buildParsedFilterExpr(data, fieldResolver, &maxExpressions)
 }
 
-// placeholderRegex matches a bound param's placeholder in a filter.
-var placeholderRegex = regexp.MustCompile(`\{:(\w+)\}`)
+func isPlaceholderWordByte(b byte) bool {
+	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_'
+}
+
+// replaceFilterPlaceholders replaces {:key} tokens in a single linear pass
+// matching `\{:(\w+)\}` without regex overhead.
+func replaceFilterPlaceholders(raw string, replacements []query.Params) string {
+	var b strings.Builder
+	last := 0
+	for i := 0; i < len(raw); {
+		idx := strings.Index(raw[i:], "{:")
+		if idx < 0 {
+			break
+		}
+		start := i + idx
+		j := start + 2
+		for j < len(raw) && isPlaceholderWordByte(raw[j]) {
+			j++
+		}
+		if j > start+2 && j < len(raw) && raw[j] == '}' {
+			key := raw[start+2 : j]
+			replaced := false
+			for _, p := range replacements {
+				if value, ok := p[key]; ok {
+					if b.Len() == 0 {
+						b.Grow(len(raw) + 16)
+					}
+					b.WriteString(raw[last:start])
+					b.WriteString(placeholderLiteral(value))
+					last = j + 1
+					replaced = true
+					break
+				}
+			}
+			i = j + 1
+			if replaced {
+				continue
+			}
+			continue
+		}
+		i = start + 2
+	}
+	if last == 0 {
+		return raw
+	}
+	b.WriteString(raw[last:])
+	return b.String()
+}
 
 // placeholderLiteral is how a bound value is written into a filter: a number or
 // a bool as itself, nil as null, anything else as a quoted string.
@@ -213,25 +263,25 @@ func buildResolversExpr(
 	case fexpr.SignLike, fexpr.SignAnyLike:
 		// the right side is a column and therefor wrap it with "%" for contains like behavior
 		if len(right.Params) == 0 {
-			expr = query.NewExp(fmt.Sprintf("%s %s ('%%' || %s || '%%') ESCAPE '\\'", left.Identifier, d.Like(), right.Identifier), left.Params)
+			expr = query.NewExp(left.Identifier+" "+d.Like()+" ('%' || "+right.Identifier+" || '%') ESCAPE '\\'", left.Params)
 		} else {
-			expr = query.NewExp(fmt.Sprintf("%s %s %s ESCAPE '\\'", left.Identifier, d.Like(), right.Identifier), mergeParams(left.Params, wrapLikeParams(right.Params)))
+			expr = query.NewExp(left.Identifier+" "+d.Like()+" "+right.Identifier+" ESCAPE '\\'", mergeParams(left.Params, wrapLikeParams(right.Params)))
 		}
 	case fexpr.SignNlike, fexpr.SignAnyNlike:
 		// the right side is a column and therefor wrap it with "%" for not-contains like behavior
 		if len(right.Params) == 0 {
-			expr = query.NewExp(fmt.Sprintf("%s NOT %s ('%%' || %s || '%%') ESCAPE '\\'", left.Identifier, d.Like(), right.Identifier), left.Params)
+			expr = query.NewExp(left.Identifier+" NOT "+d.Like()+" ('%' || "+right.Identifier+" || '%') ESCAPE '\\'", left.Params)
 		} else {
-			expr = query.NewExp(fmt.Sprintf("%s NOT %s %s ESCAPE '\\'", left.Identifier, d.Like(), right.Identifier), mergeParams(left.Params, wrapLikeParams(right.Params)))
+			expr = query.NewExp(left.Identifier+" NOT "+d.Like()+" "+right.Identifier+" ESCAPE '\\'", mergeParams(left.Params, wrapLikeParams(right.Params)))
 		}
 	case fexpr.SignLt, fexpr.SignAnyLt:
-		expr = query.NewExp(fmt.Sprintf("%s < %s", left.Identifier, right.Identifier), mergeParams(left.Params, right.Params))
+		expr = query.NewExp(left.Identifier+" < "+right.Identifier, mergeParams(left.Params, right.Params))
 	case fexpr.SignLte, fexpr.SignAnyLte:
-		expr = query.NewExp(fmt.Sprintf("%s <= %s", left.Identifier, right.Identifier), mergeParams(left.Params, right.Params))
+		expr = query.NewExp(left.Identifier+" <= "+right.Identifier, mergeParams(left.Params, right.Params))
 	case fexpr.SignGt, fexpr.SignAnyGt:
-		expr = query.NewExp(fmt.Sprintf("%s > %s", left.Identifier, right.Identifier), mergeParams(left.Params, right.Params))
+		expr = query.NewExp(left.Identifier+" > "+right.Identifier, mergeParams(left.Params, right.Params))
 	case fexpr.SignGte, fexpr.SignAnyGte:
-		expr = query.NewExp(fmt.Sprintf("%s >= %s", left.Identifier, right.Identifier), mergeParams(left.Params, right.Params))
+		expr = query.NewExp(left.Identifier+" >= "+right.Identifier, mergeParams(left.Params, right.Params))
 	}
 
 	if expr == nil {
@@ -283,7 +333,7 @@ func resolveToken(token fexpr.Token, fieldResolver FieldResolver) (*ResolverResu
 		// check for macros
 		// ---
 		if macroFunc, ok := identifierMacros[token.Literal]; ok {
-			placeholder := "t" + security.PseudorandomString(8)
+			placeholder := nextTokenPlaceholder()
 
 			macroValue, err := macroFunc()
 			if err != nil {
@@ -308,14 +358,14 @@ func resolveToken(token fexpr.Token, fieldResolver FieldResolver) (*ResolverResu
 
 		return result, err
 	case fexpr.TokenText:
-		placeholder := "t" + security.PseudorandomString(8)
+		placeholder := nextTokenPlaceholder()
 
 		return &ResolverResult{
 			Identifier: "{:" + placeholder + "}",
 			Params:     query.Params{placeholder: token.Literal},
 		}, nil
 	case fexpr.TokenNumber:
-		placeholder := "t" + security.PseudorandomString(8)
+		placeholder := nextTokenPlaceholder()
 
 		return &ResolverResult{
 			Identifier: "{:" + placeholder + "}",
@@ -364,7 +414,7 @@ func resolveEqualExpr(equal bool, left, right *ResolverResult) query.Expression 
 	if left.NullFallback == NullFallbackDisabled ||
 		right.NullFallback == NullFallbackDisabled {
 		return query.NewExp(
-			fmt.Sprintf("%s %s %s", left.Identifier, nullEqualOp, right.Identifier),
+			left.Identifier+" "+nullEqualOp+" "+right.Identifier,
 			mergeParams(left.Params, right.Params),
 		)
 	}
@@ -377,7 +427,7 @@ func resolveEqualExpr(equal bool, left, right *ResolverResult) query.Expression 
 
 	// both operands are empty
 	if isLeftEmpty && isRightEmpty {
-		return query.NewExp(fmt.Sprintf("'' %s ''", equalOp), mergeParams(left.Params, right.Params))
+		return query.NewExp("'' "+equalOp+" ''", mergeParams(left.Params, right.Params))
 	}
 
 	// direct compare since at least one of the operands is known to be non-empty
@@ -392,7 +442,7 @@ func resolveEqualExpr(equal bool, left, right *ResolverResult) query.Expression 
 			rightIdentifier = "''"
 		}
 		return query.NewExp(
-			fmt.Sprintf("%s %s %s", leftIdentifier, equalOp, rightIdentifier),
+			leftIdentifier+" "+equalOp+" "+rightIdentifier,
 			mergeParams(left.Params, right.Params),
 		)
 	}
@@ -401,7 +451,7 @@ func resolveEqualExpr(equal bool, left, right *ResolverResult) query.Expression 
 	// "" IS NOT b AND b IS NOT NULL
 	if isLeftEmpty {
 		return query.NewExp(
-			fmt.Sprintf("('' %s %s %s %s %s)", equalOp, right.Identifier, concatOp, right.Identifier, nullExpr),
+			"('' "+equalOp+" "+right.Identifier+" "+concatOp+" "+right.Identifier+" "+nullExpr+")",
 			mergeParams(left.Params, right.Params),
 		)
 	}
@@ -410,19 +460,14 @@ func resolveEqualExpr(equal bool, left, right *ResolverResult) query.Expression 
 	// a IS NOT "" AND a IS NOT NULL
 	if isRightEmpty {
 		return query.NewExp(
-			fmt.Sprintf("(%s %s '' %s %s %s)", left.Identifier, equalOp, concatOp, left.Identifier, nullExpr),
+			"("+left.Identifier+" "+equalOp+" '' "+concatOp+" "+left.Identifier+" "+nullExpr+")",
 			mergeParams(left.Params, right.Params),
 		)
 	}
 
 	// fallback to a COALESCE comparison
 	return query.NewExp(
-		fmt.Sprintf(
-			"COALESCE(%s, '') %s COALESCE(%s, '')",
-			left.Identifier,
-			equalOp,
-			right.Identifier,
-		),
+		"COALESCE("+left.Identifier+", '') "+equalOp+" COALESCE("+right.Identifier+", '')",
 		mergeParams(left.Params, right.Params),
 	)
 }
@@ -543,11 +588,27 @@ func isAnyMatchOp(op fexpr.SignOp) bool {
 	return false
 }
 
-// mergeParams returns new query.Params where each provided params item
+// mergeParams returns query.Params where each provided params item
 // is merged in the order they are specified.
 func mergeParams(params ...query.Params) query.Params {
-	result := query.Params{}
+	total := 0
+	nonEmptyCount := 0
+	var single query.Params
+	for _, p := range params {
+		if n := len(p); n > 0 {
+			total += n
+			nonEmptyCount++
+			single = p
+		}
+	}
+	if total == 0 {
+		return nil
+	}
+	if nonEmptyCount == 1 {
+		return single
+	}
 
+	result := make(query.Params, total)
 	for _, p := range params {
 		for k, v := range p {
 			result[k] = v
@@ -682,14 +743,32 @@ func (e *concatExpr) Build(db *query.DB, params query.Params) string {
 	}
 
 	// skip extra parenthesis for single concat expression
-	if len(stringParts) == 1 &&
-		// check for already concatenated raw/plain expressions
-		!strings.Contains(strings.ToUpper(stringParts[0]), " AND ") &&
-		!strings.Contains(strings.ToUpper(stringParts[0]), " OR ") {
+	if len(stringParts) == 1 && !containsSQLAndOr(stringParts[0]) {
 		return stringParts[0]
 	}
 
 	return "(" + strings.Join(stringParts, e.separator) + ")"
+}
+
+// containsSQLAndOr checks whether s contains " AND " or " OR " ASCII case-insensitively without allocating.
+func containsSQLAndOr(s string) bool {
+	for i := 0; i+4 <= len(s); i++ {
+		if s[i] != ' ' {
+			continue
+		}
+		if i+4 <= len(s) && s[i+3] == ' ' &&
+			(s[i+1] == 'O' || s[i+1] == 'o') &&
+			(s[i+2] == 'R' || s[i+2] == 'r') {
+			return true
+		}
+		if i+5 <= len(s) && s[i+4] == ' ' &&
+			(s[i+1] == 'A' || s[i+1] == 'a') &&
+			(s[i+2] == 'N' || s[i+2] == 'n') &&
+			(s[i+3] == 'D' || s[i+3] == 'd') {
+			return true
+		}
+	}
+	return false
 }
 
 // -------------------------------------------------------------------

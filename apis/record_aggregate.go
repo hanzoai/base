@@ -24,6 +24,10 @@ const whereQueryParam = "where"
 // whereExpr compiles the request's ?where= against collection and binds it with
 // resolver, or answers nil when the request sends none.
 func whereExpr(e *core.RequestEvent, collection *core.Collection, info *core.RequestInfo, resolver *core.RecordFieldResolver) (dbx.Expression, error) {
+	if !strings.Contains(e.Request.URL.RawQuery, whereQueryParam) {
+		return nil, nil
+	}
+
 	raw := e.Request.URL.Query().Get(whereQueryParam)
 	if raw == "" {
 		return nil, nil

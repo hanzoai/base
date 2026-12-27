@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 
 	"github.com/spf13/cast"
 	"hanzo.ai/base/tools/inflector"
@@ -49,14 +50,114 @@ var _ search.FieldResolver = (*RecordFieldResolver)(nil)
 //	)
 //	provider := search.NewProvider(resolver)
 //	...
+var (
+	defaultAllowedRecordFields = []string{
+		`^\w+[\w\.\:]*$`,
+		`^\@request\.context$`,
+		`^\@request\.method$`,
+		`^\@request\.auth\.[\w\.\:]*\w+$`,
+		`^\@request\.body\.[\w\.\:]*\w+$`,
+		`^\@request\.query\.[\w\.\:]*\w+$`,
+		`^\@request\.headers\.[\w\.\:]*\w+$`,
+		`^\@collection\.\w+(\:\w+)?\.[\w\.\:]*\w+$`,
+	}
+	resolverPlaceholderSeq atomic.Uint64
+)
+
+func nextResolverPlaceholder() string {
+	var buf [16]byte
+	buf[0] = 'f'
+	b := strconv.AppendUint(buf[:1], resolverPlaceholderSeq.Add(1), 36)
+	return string(b)
+}
+
+func isWordByte(b byte) bool {
+	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_'
+}
+
+func isWordDotColonTail(s string) bool {
+	n := len(s)
+	if n == 0 || !isWordByte(s[n-1]) {
+		return false
+	}
+	for i := 0; i < n-1; i++ {
+		b := s[i]
+		if !isWordByte(b) && b != '.' && b != ':' {
+			return false
+		}
+	}
+	return true
+}
+
+// matchesDefaultAllowedRecordField matches the 8 defaultAllowedRecordFields patterns
+// without regex execution or cache locks.
+func matchesDefaultAllowedRecordField(s string) bool {
+	n := len(s)
+	if n == 0 {
+		return false
+	}
+	// ^\w+[\w\.\:]*$
+	if isWordByte(s[0]) {
+		for i := 1; i < n; i++ {
+			b := s[i]
+			if !isWordByte(b) && b != '.' && b != ':' {
+				return false
+			}
+		}
+		return true
+	}
+	if s[0] != '@' {
+		return false
+	}
+	if strings.HasPrefix(s, "@request.") {
+		rest := s[len("@request."):]
+		if rest == "context" || rest == "method" {
+			return true
+		}
+		for _, prefix := range [4]string{"auth.", "body.", "query.", "headers."} {
+			if strings.HasPrefix(rest, prefix) {
+				return isWordDotColonTail(rest[len(prefix):])
+			}
+		}
+		return false
+	}
+	if strings.HasPrefix(s, "@collection.") {
+		rest := s[len("@collection."):]
+		i := 0
+		for i < len(rest) && isWordByte(rest[i]) {
+			i++
+		}
+		if i == 0 || i >= len(rest) {
+			return false
+		}
+		if rest[i] == ':' {
+			i++
+			start := i
+			for i < len(rest) && isWordByte(rest[i]) {
+				i++
+			}
+			if i == start || i >= len(rest) {
+				return false
+			}
+		}
+		if rest[i] != '.' {
+			return false
+		}
+		return isWordDotColonTail(rest[i+1:])
+	}
+	return false
+}
+
 type RecordFieldResolver struct {
-	app               App
-	baseCollection    *Collection
-	requestInfo       *RequestInfo
-	staticRequestInfo map[string]any
-	allowedFields     []string
-	joins             []*search.Join
-	allowHiddenFields bool
+	app                     App
+	baseCollection          *Collection
+	requestInfo             *RequestInfo
+	staticRequestInfo       map[string]any
+	staticRequestAuthLoaded bool
+	useDefaultAllowedFields bool
+	allowedFields           []string
+	joins                   []*search.Join
+	allowHiddenFields       bool
 	// ---
 	listRuleJoins       []ruleJoin
 	joinAliasSuffix     string // used for uniqueness in the flatten collection list rule join
@@ -70,6 +171,7 @@ func (r *RecordFieldResolver) AllowedFields() []string {
 
 // SetAllowedFields replaces the resolver's allowed fields with the new ones.
 func (r *RecordFieldResolver) SetAllowedFields(newAllowedFields []string) {
+	r.useDefaultAllowedFields = false
 	r.allowedFields = slices.Clone(newAllowedFields)
 }
 
@@ -90,33 +192,35 @@ func NewRecordFieldResolver(
 	requestInfo *RequestInfo,
 	allowHiddenFields bool,
 ) *RecordFieldResolver {
-	r := &RecordFieldResolver{
-		app:               app,
-		baseCollection:    baseCollection,
-		requestInfo:       requestInfo,
-		allowHiddenFields: allowHiddenFields, // note: it is not based only on the requestInfo.auth since it could be used by a non-request internal method
-		joins:             []*search.Join{},
-		allowedFields: []string{
-			`^\w+[\w\.\:]*$`,
-			`^\@request\.context$`,
-			`^\@request\.method$`,
-			`^\@request\.auth\.[\w\.\:]*\w+$`,
-			`^\@request\.body\.[\w\.\:]*\w+$`,
-			`^\@request\.query\.[\w\.\:]*\w+$`,
-			`^\@request\.headers\.[\w\.\:]*\w+$`,
-			`^\@collection\.\w+(\:\w+)?\.[\w\.\:]*\w+$`,
-		},
+	return &RecordFieldResolver{
+		app:                     app,
+		baseCollection:          baseCollection,
+		requestInfo:             requestInfo,
+		allowHiddenFields:       allowHiddenFields, // note: it is not based only on the requestInfo.auth since it could be used by a non-request internal method
+		useDefaultAllowedFields: true,
+		allowedFields:           defaultAllowedRecordFields,
+	}
+}
+
+func (r *RecordFieldResolver) ensureStaticRequestInfo(rootKey string) {
+	if r.staticRequestInfo == nil {
+		if r.requestInfo == nil {
+			r.staticRequestInfo = map[string]any{}
+			return
+		}
+		r.staticRequestInfo = map[string]any{
+			"context": r.requestInfo.Context,
+			"method":  r.requestInfo.Method,
+			"query":   r.requestInfo.Query,
+			"headers": r.requestInfo.Headers,
+			"body":    r.requestInfo.Body,
+			"auth":    nil,
+		}
 	}
 
-	r.staticRequestInfo = map[string]any{}
-	if r.requestInfo != nil {
-		r.staticRequestInfo["context"] = r.requestInfo.Context
-		r.staticRequestInfo["method"] = r.requestInfo.Method
-		r.staticRequestInfo["query"] = r.requestInfo.Query
-		r.staticRequestInfo["headers"] = r.requestInfo.Headers
-		r.staticRequestInfo["body"] = r.requestInfo.Body
-		r.staticRequestInfo["auth"] = nil
-		if r.requestInfo.Auth != nil {
+	if rootKey == "auth" && !r.staticRequestAuthLoaded {
+		r.staticRequestAuthLoaded = true
+		if r.requestInfo != nil && r.requestInfo.Auth != nil {
 			authClone := r.requestInfo.Auth.Clone()
 			r.staticRequestInfo["auth"] = authClone.
 				Unhide(authClone.Collection().Fields.FieldNames()...).
@@ -124,8 +228,6 @@ func NewRecordFieldResolver(
 				PublicExport()
 		}
 	}
-
-	return r
 }
 
 // @todo think of a better a way how to call it automatically after BuildExpr
@@ -348,10 +450,37 @@ func (r *RecordFieldResolver) resolveStaticRequestField(path ...string) (*search
 
 	path[len(path)-1] = lastProp
 
-	// extract value
-	resultVal, err := extractNestedVal(r.staticRequestInfo, path...)
-	if err != nil {
-		r.app.Logger().Debug("resolveStaticRequestField graceful fallback", "error", err.Error())
+	// fast path for single-hop plain @request.auth.<field> without cloning the Auth record
+	var resultVal any
+	var fastHandled bool
+	if len(path) == 2 && path[0] == "auth" && r.requestInfo != nil && r.requestInfo.Auth != nil {
+		auth := r.requestInfo.Auth
+		switch lastProp {
+		case FieldNameId:
+			resultVal = auth.Id
+			fastHandled = true
+		case FieldNameCollectionId:
+			resultVal = auth.Collection().Id
+			fastHandled = true
+		case FieldNameCollectionName:
+			resultVal = auth.Collection().Name
+			fastHandled = true
+		case FieldNameEmail, FieldNameEmailVisibility, FieldNameVerified:
+			if auth.Collection().Fields.GetByName(lastProp) != nil {
+				resultVal = auth.Get(lastProp)
+				fastHandled = true
+			}
+		}
+	}
+
+	if !fastHandled {
+		r.ensureStaticRequestInfo(path[0])
+
+		// extract value
+		resultVal, err = extractNestedVal(r.staticRequestInfo, path...)
+		if err != nil {
+			r.app.Logger().Debug("resolveStaticRequestField graceful fallback", "error", err.Error())
+		}
 	}
 
 	if modifier == issetModifier {
@@ -407,7 +536,7 @@ func (r *RecordFieldResolver) resolveStaticRequestField(path ...string) (*search
 		return &search.ResolverResult{Identifier: "NULL"}, nil
 	}
 
-	placeholder := "f" + security.PseudorandomString(10)
+	placeholder := nextResolverPlaceholder()
 
 	// @todo consider deprecating with the introduction of filter functions
 	if modifier == lowerModifier {

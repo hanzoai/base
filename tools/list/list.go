@@ -4,12 +4,16 @@ import (
 	"encoding/json"
 	"regexp"
 	"strings"
+	"sync"
+	"sync/atomic"
 
 	"github.com/spf13/cast"
-	"hanzo.ai/base/tools/store"
 )
 
-var cachedPatterns = store.New[string, *regexp.Regexp](nil)
+var (
+	cachedPatterns      sync.Map
+	cachedPatternsCount atomic.Int64
+)
 
 // SubtractSlice returns a new slice with only the "base" elements
 // that don't exist in "subtract".
@@ -53,8 +57,10 @@ func ExistInSliceWithRegex(str string, list []string) bool {
 		}
 
 		// check for regex match
-		pattern := cachedPatterns.Get(field)
-		if pattern == nil {
+		var pattern *regexp.Regexp
+		if cached, ok := cachedPatterns.Load(field); ok {
+			pattern = cached.(*regexp.Regexp)
+		} else {
 			var err error
 			pattern, err = regexp.Compile(field)
 			if err != nil {
@@ -62,9 +68,11 @@ func ExistInSliceWithRegex(str string, list []string) bool {
 			}
 			// "cache" the pattern to avoid compiling it every time
 			// (the limit size is arbitrary and it is there to prevent the cache growing too big)
-			//
-			// @todo consider replacing with TTL or LRU type cache
-			cachedPatterns.SetIfLessThanLimit(field, pattern, 500)
+			if cachedPatternsCount.Load() < 500 {
+				if _, loaded := cachedPatterns.LoadOrStore(field, pattern); !loaded {
+					cachedPatternsCount.Add(1)
+				}
+			}
 		}
 
 		if pattern != nil && pattern.MatchString(str) {

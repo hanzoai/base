@@ -1,18 +1,35 @@
 package dbutils
 
-import "regexp"
-
-// Regexp for columns and tables (the same as the one in dbx).
-var selectRegex = regexp.MustCompile(`(?i:\s+as\s+|\s+)([\w\-_\.]+)$`)
-
 // AliasOrIdentifier returns the alias from a column or table identifier.
 // Returns the identifier unmodified if no alias was found.
+//
+// Equivalent to matching `(?i:\s+as\s+|\s+)([\w\-_\.]+)$` without regex overhead.
 func AliasOrIdentifier(columnOrTableIdentifier string) string {
-	matches := selectRegex.FindStringSubmatch(columnOrTableIdentifier)
-
-	if len(matches) > 0 && matches[1] != "" {
-		return matches[1]
+	n := len(columnOrTableIdentifier)
+	if n == 0 {
+		return columnOrTableIdentifier
 	}
 
-	return columnOrTableIdentifier
+	i := n - 1
+	for i >= 0 && isAliasIdentByte(columnOrTableIdentifier[i]) {
+		i--
+	}
+
+	// must have matched at least one identifier byte and be preceded by ASCII whitespace
+	if i == n-1 || i < 0 || !isASCIIWhitespace(columnOrTableIdentifier[i]) {
+		return columnOrTableIdentifier
+	}
+
+	return columnOrTableIdentifier[i+1:]
+}
+
+func isAliasIdentByte(b byte) bool {
+	return (b >= 'a' && b <= 'z') ||
+		(b >= 'A' && b <= 'Z') ||
+		(b >= '0' && b <= '9') ||
+		b == '_' || b == '-' || b == '.'
+}
+
+func isASCIIWhitespace(b byte) bool {
+	return b == ' ' || b == '\t' || b == '\n' || b == '\f' || b == '\r'
 }

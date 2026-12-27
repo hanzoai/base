@@ -37,10 +37,14 @@ var fieldJSONAliases = map[string]string{
 
 // fieldJSONAlias returns the JSON alias for a field name, or the name itself if no alias exists.
 func fieldJSONAlias(name string) string {
-	if alias, ok := fieldJSONAliases[name]; ok {
-		return alias
+	switch name {
+	case "created":
+		return "createdAt"
+	case "updated":
+		return "updatedAt"
+	default:
+		return name
 	}
-	return name
 }
 
 // fieldDBName returns the DB field name for a JSON alias, or the name itself if it is not an alias.
@@ -499,12 +503,23 @@ func (app *BaseApp) registerRecordHooks() {
 
 // -------------------------------------------------------------------
 
+// newBlankRecord initializes a Record with the provided originalData map
+// without running default field PrepareValue initialization.
+func newBlankRecord(collection *Collection, originalData map[string]any) *Record {
+	return &Record{
+		collection:       collection,
+		data:             &store.Store[string, any]{},
+		customVisibility: &store.Store[string, bool]{},
+		originalData:     originalData,
+	}
+}
+
 // newRecordFromNullStringMap initializes a single new Record model
 // with data loaded from the provided NullStringMap.
 //
 // Note that this method is intended to load and Scan data from a database row result.
 func newRecordFromNullStringMap(collection *Collection, data dbx.NullStringMap) (*Record, error) {
-	record := NewRecord(collection)
+	record := newBlankRecord(collection, make(map[string]any, len(collection.Fields)))
 
 	var fieldName string
 	for _, field := range collection.Fields {
@@ -561,12 +576,7 @@ func newRecordsFromNullStringMaps(collection *Collection, rows []dbx.NullStringM
 
 // NewRecord initializes a new empty Record model.
 func NewRecord(collection *Collection) *Record {
-	record := &Record{
-		collection:       collection,
-		data:             store.New[string, any](nil),
-		customVisibility: store.New[string, bool](nil),
-		originalData:     make(map[string]any, len(collection.Fields)),
-	}
+	record := newBlankRecord(collection, make(map[string]any, len(collection.Fields)))
 
 	// initialize default field values
 	var fieldName string
@@ -640,9 +650,7 @@ func (m *Record) BaseFilesPath() string {
 // If record was created using NewRecord() the original will be always
 // a blank record (until PostScan() is invoked).
 func (m *Record) Original() *Record {
-	newRecord := NewRecord(m.collection)
-
-	newRecord.originalData = maps.Clone(m.originalData)
+	newRecord := newBlankRecord(m.collection, maps.Clone(m.originalData))
 
 	if newRecord.originalData[FieldNameId] != nil {
 		newRecord.lastSavedPK = cast.ToString(newRecord.originalData[FieldNameId])
@@ -657,6 +665,13 @@ func (m *Record) Original() *Record {
 // (aka. no expand, no unknown fields and with default visibility flags).
 func (m *Record) Fresh() *Record {
 	newRecord := m.Original()
+
+	if m.data.Length() == 0 {
+		if m.Id != newRecord.Id {
+			newRecord.SetRaw(FieldNameId, m.Id)
+		}
+		return newRecord
+	}
 
 	// note: this will also load the Id field through m.GetRaw
 	var fieldName string
@@ -680,11 +695,15 @@ func (m *Record) Clone() *Record {
 	newRecord.exportCustomData = m.exportCustomData
 	newRecord.ignoreEmailVisibility = m.ignoreEmailVisibility
 	newRecord.ignoreUnchangedFields = m.ignoreUnchangedFields
-	newRecord.customVisibility.Reset(m.customVisibility.GetAll())
+	if m.customVisibility.Length() > 0 {
+		newRecord.customVisibility.Reset(m.customVisibility.GetAll())
+	}
 
-	data := m.data.GetAll()
-	for k, v := range data {
-		newRecord.SetRaw(k, v)
+	if m.data.Length() > 0 {
+		data := m.data.GetAll()
+		for k, v := range data {
+			newRecord.SetRaw(k, v)
+		}
 	}
 
 	if m.expand != nil {
@@ -794,14 +813,41 @@ func (m *Record) MergeExpand(expand map[string]any) {
 	m.expand.Reset(oldExpand)
 }
 
+// hasNonFileGetter reports whether any field in the collection implements
+// GetterFinder other than the built-in FileField (whose direct field-name
+// getter is equivalent to GetRaw).
+func (m *Record) hasNonFileGetter() bool {
+	for _, f := range m.collection.Fields {
+		if _, ok := f.(GetterFinder); ok {
+			if _, isFile := f.(*FileField); !isFile {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // FieldsData returns a shallow copy ONLY of the collection's fields record's data.
 func (m *Record) FieldsData() map[string]any {
 	result := make(map[string]any, len(m.collection.Fields))
 
+	hasCustomGetter := m.hasNonFileGetter()
+	dataEmpty := m.data.Length() == 0
+
 	var fieldName string
 	for _, field := range m.collection.Fields {
 		fieldName = field.GetName()
-		result[fieldName] = m.Get(fieldName)
+		if hasCustomGetter {
+			result[fieldName] = m.Get(fieldName)
+		} else if dataEmpty {
+			if fieldName == FieldNameId {
+				result[fieldName] = m.Id
+			} else {
+				result[fieldName] = m.originalData[fieldName]
+			}
+		} else {
+			result[fieldName] = m.GetRaw(fieldName)
+		}
 	}
 
 	return result
@@ -1283,17 +1329,27 @@ func (record *Record) Unhide(fieldNames ...string) *Record {
 func (record *Record) PublicExport() map[string]any {
 	export := make(map[string]any, len(record.collection.Fields)+3)
 
-	var isVisible, hasCustomVisibility bool
+	var customVisibility map[string]bool
+	hasAnyCustomVisibility := record.customVisibility.Length() > 0
+	if hasAnyCustomVisibility {
+		customVisibility = record.customVisibility.GetAll()
+	}
 
-	customVisibility := record.customVisibility.GetAll()
+	hasCustomGetter := record.hasNonFileGetter()
+	dataEmpty := record.data.Length() == 0
 
 	// export schema fields
 	var fieldName, jsonName string
+	var isVisible, hasCustomVisibility bool
 	for _, f := range record.collection.Fields {
 		fieldName = f.GetName()
 
-		isVisible, hasCustomVisibility = customVisibility[fieldName]
-		if !hasCustomVisibility {
+		if hasAnyCustomVisibility {
+			isVisible, hasCustomVisibility = customVisibility[fieldName]
+			if !hasCustomVisibility {
+				isVisible = !f.GetHidden()
+			}
+		} else {
 			isVisible = !f.GetHidden()
 		}
 
@@ -1302,20 +1358,33 @@ func (record *Record) PublicExport() map[string]any {
 		}
 
 		jsonName = fieldJSONAlias(fieldName)
-		export[jsonName] = record.Get(fieldName)
-	}
-
-	// export custom fields
-	if record.exportCustomData {
-		for k, v := range record.CustomData() {
-			isVisible, hasCustomVisibility = customVisibility[k]
-			if !hasCustomVisibility || isVisible {
-				export[k] = v
+		if hasCustomGetter {
+			export[jsonName] = record.Get(fieldName)
+		} else if dataEmpty {
+			if fieldName == FieldNameId {
+				export[jsonName] = record.Id
+			} else {
+				export[jsonName] = record.originalData[fieldName]
 			}
+		} else {
+			export[jsonName] = record.GetRaw(fieldName)
 		}
 	}
 
-	if record.Collection().IsAuth() {
+	// export custom fields
+	if record.exportCustomData && !dataEmpty {
+		for k, v := range record.CustomData() {
+			if hasAnyCustomVisibility {
+				isVisible, hasCustomVisibility = customVisibility[k]
+				if hasCustomVisibility && !isVisible {
+					continue
+				}
+			}
+			export[k] = v
+		}
+	}
+
+	if record.collection.IsAuth() {
 		// always hide the tokenKey field
 		delete(export, FieldNameTokenKey)
 
@@ -1333,19 +1402,27 @@ func (record *Record) PublicExport() map[string]any {
 	}
 
 	// add helper collection reference fields
-	isVisible, hasCustomVisibility = customVisibility[FieldNameCollectionId]
-	if !hasCustomVisibility || isVisible {
+	if !hasAnyCustomVisibility {
 		export[FieldNameCollectionId] = record.collection.Id
-	}
-	isVisible, hasCustomVisibility = customVisibility[FieldNameCollectionName]
-	if !hasCustomVisibility || isVisible {
 		export[FieldNameCollectionName] = record.collection.Name
-	}
+		if record.expand != nil {
+			export[FieldNameExpand] = record.expand.GetAll()
+		}
+	} else {
+		isVisible, hasCustomVisibility = customVisibility[FieldNameCollectionId]
+		if !hasCustomVisibility || isVisible {
+			export[FieldNameCollectionId] = record.collection.Id
+		}
+		isVisible, hasCustomVisibility = customVisibility[FieldNameCollectionName]
+		if !hasCustomVisibility || isVisible {
+			export[FieldNameCollectionName] = record.collection.Name
+		}
 
-	// add expand (if non-nil)
-	isVisible, hasCustomVisibility = customVisibility[FieldNameExpand]
-	if (!hasCustomVisibility || isVisible) && record.expand != nil {
-		export[FieldNameExpand] = record.expand.GetAll()
+		// add expand (if non-nil)
+		isVisible, hasCustomVisibility = customVisibility[FieldNameExpand]
+		if (!hasCustomVisibility || isVisible) && record.expand != nil {
+			export[FieldNameExpand] = record.expand.GetAll()
+		}
 	}
 
 	return export

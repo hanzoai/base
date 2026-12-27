@@ -634,41 +634,49 @@ func newContextIfInvalid(ctx context.Context) context.Context {
 
 // FindGetter implements the [GetterFinder] interface.
 func (f *FileField) FindGetter(key string) GetterFunc {
-	switch key {
-	case f.Name:
-		return func(record *Record) any {
-			return record.GetRaw(f.Name)
-		}
-	case f.Name + ":unsaved":
-		return func(record *Record) any {
-			return f.extractUploadableFiles(f.toSliceValue(record.GetRaw(f.Name)))
-		}
-	case f.Name + ":uploaded":
-		// Deprecated: use :unsaved instead.
-		return func(record *Record) any {
-			return f.extractUploadableFiles(f.toSliceValue(record.GetRaw(f.Name)))
-		}
+	if !strings.HasPrefix(key, f.Name) {
+		return nil
+	}
+	switch key[len(f.Name):] {
+	case "":
+		return f.getValue
+	case ":unsaved", ":uploaded":
+		return f.getUnsavedValue
 	default:
 		return nil
 	}
+}
+
+func (f *FileField) getValue(record *Record) any {
+	return record.GetRaw(f.Name)
+}
+
+func (f *FileField) getUnsavedValue(record *Record) any {
+	return f.extractUploadableFiles(f.toSliceValue(record.GetRaw(f.Name)))
 }
 
 // -------------------------------------------------------------------
 
 // FindSetter implements the [SetterFinder] interface.
 func (f *FileField) FindSetter(key string) SetterFunc {
-	switch key {
-	case f.Name:
+	if key == f.Name {
 		return f.setValue
-	case "+" + f.Name:
-		return f.prependValue
-	case f.Name + "+":
-		return f.appendValue
-	case f.Name + "-":
-		return f.subtractValue
-	default:
-		return nil
 	}
+	n := len(f.Name)
+	if len(key) == n+1 {
+		if key[0] == '+' && key[1:] == f.Name {
+			return f.prependValue
+		}
+		if key[:n] == f.Name {
+			switch key[n] {
+			case '+':
+				return f.appendValue
+			case '-':
+				return f.subtractValue
+			}
+		}
+	}
+	return nil
 }
 
 func (f *FileField) setValue(record *Record, raw any) {

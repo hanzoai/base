@@ -6,9 +6,6 @@ import (
 	"unicode"
 )
 
-var columnifyRemoveRegex = regexp.MustCompile(`[^\w\.\*\-\_\@\#]+`)
-var snakecaseSplitRegex = regexp.MustCompile(`[\W_]+`)
-
 // UcFirst converts the first character of a string into uppercase.
 func UcFirst(str string) string {
 	if str == "" {
@@ -22,7 +19,26 @@ func UcFirst(str string) string {
 
 // Columnify strips invalid db identifier characters.
 func Columnify(str string) string {
-	return columnifyRemoveRegex.ReplaceAllString(str, "")
+	for i := 0; i < len(str); i++ {
+		if !isColumnifyChar(str[i]) {
+			buf := make([]byte, i, len(str))
+			copy(buf, str[:i])
+			for j := i + 1; j < len(str); j++ {
+				if isColumnifyChar(str[j]) {
+					buf = append(buf, str[j])
+				}
+			}
+			return string(buf)
+		}
+	}
+	return str
+}
+
+func isColumnifyChar(b byte) bool {
+	return (b >= 'a' && b <= 'z') ||
+		(b >= 'A' && b <= 'Z') ||
+		(b >= '0' && b <= '9') ||
+		b == '_' || b == '.' || b == '*' || b == '-' || b == '@' || b == '#'
 }
 
 // Sentenize converts and normalizes string into a sentence.
@@ -56,32 +72,69 @@ func Sanitize(str string, removePattern string) (string, error) {
 // Snakecase removes all non word characters and converts any english text into a snakecase.
 // "ABBREVIATIONS" are preserved, eg. "myTestDB" will become "my_test_db".
 func Snakecase(str string) string {
-	var result strings.Builder
+	if str == "" {
+		return ""
+	}
 
-	// split at any non word character and underscore
-	words := snakecaseSplitRegex.Split(str, -1)
+	// fast path: already valid lowercase snakecase (e.g. "x_org_id")
+	alreadyClean := true
+	prevUnderscore := true
+	for i := 0; i < len(str); i++ {
+		b := str[i]
+		if (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9') {
+			prevUnderscore = false
+			continue
+		}
+		if b == '_' && !prevUnderscore && i+1 < len(str) {
+			prevUnderscore = true
+			continue
+		}
+		alreadyClean = false
+		break
+	}
+	if alreadyClean && !prevUnderscore {
+		return str
+	}
 
-	for _, word := range words {
-		if word == "" {
+	var stackBuf [64]byte
+	var buf []byte
+	if len(str)*2 <= len(stackBuf) {
+		buf = stackBuf[:0]
+	} else {
+		buf = make([]byte, 0, len(str)+4)
+	}
+
+	inWord := false
+	prevUpper := false
+	for i := 0; i < len(str); i++ {
+		b := str[i]
+		isUpper := b >= 'A' && b <= 'Z'
+		isLower := b >= 'a' && b <= 'z'
+		isDigit := b >= '0' && b <= '9'
+		if !isUpper && !isLower && !isDigit {
+			inWord = false
+			prevUpper = false
 			continue
 		}
 
-		if result.Len() > 0 {
-			result.WriteString("_")
-		}
-
-		for i, c := range word {
-			if unicode.IsUpper(c) && i > 0 &&
-				// is not a following uppercase character
-				!unicode.IsUpper(rune(word[i-1])) {
-				result.WriteString("_")
+		if !inWord {
+			if len(buf) > 0 {
+				buf = append(buf, '_')
 			}
-
-			result.WriteRune(c)
+			inWord = true
+		} else if isUpper && !prevUpper {
+			buf = append(buf, '_')
 		}
+
+		if isUpper {
+			buf = append(buf, b+('a'-'A'))
+		} else {
+			buf = append(buf, b)
+		}
+		prevUpper = isUpper
 	}
 
-	return strings.ToLower(result.String())
+	return string(buf)
 }
 
 // Camelize converts the provided string to its "CamelCased" version

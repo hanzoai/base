@@ -160,9 +160,19 @@ func (ri *iterator[T]) next() T {
 }
 
 func triggerRecordEnrichHooks(app core.App, requestInfo *core.RequestInfo, records []*core.Record, finalizer func() error) error {
-	it := iterator[*core.Record]{items: records}
+	if len(records) == 0 {
+		return nil
+	}
 
 	enrichHook := app.OnRecordEnrich()
+	if enrichHook.Length() == 0 {
+		if finalizer != nil {
+			return finalizer()
+		}
+		return nil
+	}
+
+	it := iterator[*core.Record]{items: records}
 
 	event := new(core.RecordEnrichEvent)
 	event.App = app

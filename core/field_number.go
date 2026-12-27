@@ -197,16 +197,19 @@ func (f *NumberField) checkOnlyInt(value any) error {
 
 // FindSetter implements the [SetterFinder] interface.
 func (f *NumberField) FindSetter(key string) SetterFunc {
-	switch key {
-	case f.Name:
+	if key == f.Name {
 		return f.setValue
-	case f.Name + "+":
-		return f.addValue
-	case f.Name + "-":
-		return f.subtractValue
-	default:
-		return nil
 	}
+	n := len(f.Name)
+	if len(key) == n+1 && key[:n] == f.Name {
+		switch key[n] {
+		case '+':
+			return f.addValue
+		case '-':
+			return f.subtractValue
+		}
+	}
+	return nil
 }
 
 func (f *NumberField) setValue(record *Record, raw any) {

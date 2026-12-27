@@ -182,46 +182,113 @@ func (s *Provider) AddFilter(filter FilterData) *Provider {
 // to the existing provider's `sort` and `filter` fields
 // (aka. using `AddSort` and `AddFilter`).
 func (s *Provider) Parse(urlQuery string) error {
-	params, err := url.ParseQuery(urlQuery)
-	if err != nil {
-		return err
+	if urlQuery == "" {
+		return nil
 	}
 
-	if raw := params.Get(SkipTotalQueryParam); raw != "" {
-		v, err := strconv.ParseBool(raw)
+	var (
+		rawSkipTotal, rawPage, rawPerPage, rawSort, rawFilter string
+		hasSkipTotal, hasPage, hasPerPage, hasSort, hasFilter bool
+	)
+
+	if strings.ContainsAny(urlQuery, ";%") {
+		params, err := url.ParseQuery(urlQuery)
+		if err != nil {
+			return err
+		}
+		rawSkipTotal = params.Get(SkipTotalQueryParam)
+		rawPage = params.Get(PageQueryParam)
+		rawPerPage = params.Get(PerPageQueryParam)
+		rawSort = params.Get(SortQueryParam)
+		rawFilter = params.Get(FilterQueryParam)
+	} else {
+		q := urlQuery
+		for q != "" {
+			var part string
+			if idx := strings.IndexByte(q, '&'); idx >= 0 {
+				part, q = q[:idx], q[idx+1:]
+			} else {
+				part, q = q, ""
+			}
+			if part == "" {
+				continue
+			}
+			k, v, _ := strings.Cut(part, "=")
+			if strings.IndexByte(k, '+') >= 0 {
+				k = strings.ReplaceAll(k, "+", " ")
+			}
+			switch k {
+			case SkipTotalQueryParam:
+				if !hasSkipTotal {
+					hasSkipTotal = true
+					rawSkipTotal = queryUnescapePlus(v)
+				}
+			case PageQueryParam:
+				if !hasPage {
+					hasPage = true
+					rawPage = queryUnescapePlus(v)
+				}
+			case PerPageQueryParam:
+				if !hasPerPage {
+					hasPerPage = true
+					rawPerPage = queryUnescapePlus(v)
+				}
+			case SortQueryParam:
+				if !hasSort {
+					hasSort = true
+					rawSort = queryUnescapePlus(v)
+				}
+			case FilterQueryParam:
+				if !hasFilter {
+					hasFilter = true
+					rawFilter = queryUnescapePlus(v)
+				}
+			}
+		}
+	}
+
+	if rawSkipTotal != "" {
+		v, err := strconv.ParseBool(rawSkipTotal)
 		if err != nil {
 			return err
 		}
 		s.SkipTotal(v)
 	}
 
-	if raw := params.Get(PageQueryParam); raw != "" {
-		v, err := strconv.Atoi(raw)
+	if rawPage != "" {
+		v, err := strconv.Atoi(rawPage)
 		if err != nil {
 			return err
 		}
 		s.Page(v)
 	}
 
-	if raw := params.Get(PerPageQueryParam); raw != "" {
-		v, err := strconv.Atoi(raw)
+	if rawPerPage != "" {
+		v, err := strconv.Atoi(rawPerPage)
 		if err != nil {
 			return err
 		}
 		s.PerPage(v)
 	}
 
-	if raw := params.Get(SortQueryParam); raw != "" {
-		for _, sortField := range ParseSortFromString(raw) {
+	if rawSort != "" {
+		for _, sortField := range ParseSortFromString(rawSort) {
 			s.AddSort(sortField)
 		}
 	}
 
-	if raw := params.Get(FilterQueryParam); raw != "" {
-		s.AddFilter(FilterData(raw))
+	if rawFilter != "" {
+		s.AddFilter(FilterData(rawFilter))
 	}
 
 	return nil
+}
+
+func queryUnescapePlus(s string) string {
+	if strings.IndexByte(s, '+') < 0 {
+		return s
+	}
+	return strings.ReplaceAll(s, "+", " ")
 }
 
 // Exec executes the search provider and fills/scans

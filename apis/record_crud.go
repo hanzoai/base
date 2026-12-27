@@ -140,7 +140,11 @@ func recordsList(e *core.RequestEvent) error {
 	}
 
 	records := []*core.Record{}
-	result, err := searchProvider.ParseAndExec(e.Request.URL.Query().Encode(), &records)
+	rawQuery := e.Request.URL.RawQuery
+	if strings.ContainsAny(rawQuery, ";%") {
+		rawQuery = e.Request.URL.Query().Encode()
+	}
+	result, err := searchProvider.ParseAndExec(rawQuery, &records)
 	if err != nil {
 		return firstApiError(err, e.BadRequestError("", err))
 	}

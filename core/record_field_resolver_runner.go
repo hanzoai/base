@@ -35,7 +35,7 @@ var plainRequestAuthFields = map[string]struct{}{
 
 // parseAndRun starts a new one-off RecordFieldResolver.Resolve execution.
 func parseAndRun(fieldName string, resolver *RecordFieldResolver) (*search.ResolverResult, error) {
-	r := &runner{
+	r := runner{
 		fieldName: fieldName,
 		resolver:  resolver,
 	}
@@ -50,13 +50,34 @@ type runner struct {
 
 	// shared processing state
 	// ---------------------------------------------------------------
+	singleProp                 [1]string                  // stack backing for single-segment field names
 	activeProps                []string                   // holds the active props that remains to be processed
 	activeCollectionName       string                     // the last used collection name
 	activeTableAlias           string                     // the last used table alias
 	nullifyMisingField         bool                       // indicating whether to return null on missing field or return an error
 	withMultiMatch             bool                       // indicates whether to attach a MultiMatchSubquery condition to the ResolverResult
 	multiMatchActiveTableAlias string                     // the last used multi-match table alias
-	multiMatch                 *search.MultiMatchSubquery // the multi-match subquery expression generated from the fieldName
+	multiMatch                 *search.MultiMatchSubquery // lazily initialized multi-match subquery expression
+}
+
+func (r *runner) ensureMultiMatch() *search.MultiMatchSubquery {
+	if r.multiMatch == nil {
+		baseTableAlias := r.resolver.baseCollectionAlias
+		if baseTableAlias == "" {
+			baseTableAlias = inflector.Columnify(r.resolver.baseCollection.Name)
+		}
+		mmAlias := "__mm_" + baseTableAlias
+		r.multiMatch = &search.MultiMatchSubquery{
+			TargetTableAlias: baseTableAlias,
+			FromTableName:    inflector.Columnify(r.resolver.baseCollection.Name),
+			FromTableAlias:   mmAlias,
+			Params:           dbx.Params{},
+		}
+		if r.multiMatchActiveTableAlias == "" {
+			r.multiMatchActiveTableAlias = mmAlias
+		}
+	}
+	return r.multiMatch
 }
 
 func (r *runner) run() (*search.ResolverResult, error) {
@@ -64,7 +85,11 @@ func (r *runner) run() (*search.ResolverResult, error) {
 		return nil, errors.New("the runner was already used")
 	}
 
-	if len(r.resolver.allowedFields) > 0 && !list.ExistInSliceWithRegex(r.fieldName, r.resolver.allowedFields) {
+	if r.resolver.useDefaultAllowedFields {
+		if !matchesDefaultAllowedRecordField(r.fieldName) {
+			return nil, fmt.Errorf("failed to resolve field %q", r.fieldName)
+		}
+	} else if len(r.resolver.allowedFields) > 0 && !list.ExistInSliceWithRegex(r.fieldName, r.resolver.allowedFields) {
 		return nil, fmt.Errorf("failed to resolve field %q", r.fieldName)
 	}
 
@@ -131,7 +156,12 @@ func (r *runner) run() (*search.ResolverResult, error) {
 }
 
 func (r *runner) prepare() {
-	r.activeProps = strings.Split(r.fieldName, ".")
+	if strings.IndexByte(r.fieldName, '.') < 0 {
+		r.singleProp[0] = r.fieldName
+		r.activeProps = r.singleProp[:]
+	} else {
+		r.activeProps = strings.Split(r.fieldName, ".")
+	}
 
 	r.activeCollectionName = r.resolver.baseCollection.Name
 	if r.resolver.baseCollectionAlias == "" {
@@ -143,15 +173,6 @@ func (r *runner) prepare() {
 	// enable the ignore flag for missing @request.* fields for backward
 	// compatibility and consistency with all @request.* filter fields and types
 	r.nullifyMisingField = r.activeProps[0] == "@request"
-
-	// prepare a multi-match subquery
-	r.multiMatch = &search.MultiMatchSubquery{
-		TargetTableAlias: r.activeTableAlias,
-		Params:           dbx.Params{},
-	}
-	r.multiMatch.FromTableName = inflector.Columnify(r.activeCollectionName)
-	r.multiMatch.FromTableAlias = "__mm_" + r.activeTableAlias
-	r.multiMatchActiveTableAlias = r.multiMatch.FromTableAlias
 	r.withMultiMatch = false
 }
 
@@ -185,8 +206,9 @@ func (r *runner) processCollectionField() (*search.ResolverResult, error) {
 	}
 
 	// join the collection to the multi-match subquery
+	mm := r.ensureMultiMatch()
 	r.multiMatchActiveTableAlias = "__mm_" + r.activeTableAlias
-	r.multiMatch.Joins = append(r.multiMatch.Joins, &search.Join{
+	mm.Joins = append(mm.Joins, &search.Join{
 		TableName:  inflector.Columnify(collection.Name),
 		TableAlias: r.multiMatchActiveTableAlias,
 	})
@@ -275,9 +297,10 @@ func (r *runner) processRequestAuthField() (*search.ResolverResult, error) {
 	}
 
 	// join the auth collection to the multi-match subquery
+	mm := r.ensureMultiMatch()
 	r.multiMatchActiveTableAlias = "__mm_" + r.activeTableAlias
-	r.multiMatch.Joins = append(
-		r.multiMatch.Joins,
+	mm.Joins = append(
+		mm.Joins,
 		&search.Join{
 			TableName:  inflector.Columnify(r.activeCollectionName),
 			TableAlias: r.multiMatchActiveTableAlias,
@@ -408,14 +431,15 @@ func (r *runner) processRequestBodyEachModifier(bodyField Field) (*search.Resolv
 		jeTable2 := r.resolver.app.Dialect().Each("{:" + placeholder2 + "}")
 		jeAlias2 := "__mm_" + jeAlias
 
-		r.multiMatch.Joins = append(r.multiMatch.Joins, &search.Join{
+		mm := r.ensureMultiMatch()
+		mm.Joins = append(mm.Joins, &search.Join{
 			TableName:  jeTable2,
 			TableAlias: jeAlias2,
 		})
-		r.multiMatch.Params[placeholder2] = string(bodyItemsRaw)
-		r.multiMatch.ValueIdentifier = fmt.Sprintf("[[%s.value]]", jeAlias2)
+		mm.Params[placeholder2] = string(bodyItemsRaw)
+		mm.ValueIdentifier = fmt.Sprintf("[[%s.value]]", jeAlias2)
 
-		result.MultiMatchSubQuery = r.multiMatch
+		result.MultiMatchSubQuery = mm
 	}
 
 	return result, nil
@@ -461,9 +485,10 @@ func (r *runner) processRequestBodyRelationField(bodyField Field) (*search.Resol
 	}
 
 	// join the data rel collection to the multi-match subquery
+	mm := r.ensureMultiMatch()
 	r.multiMatchActiveTableAlias = "__mm_" + r.activeTableAlias
-	r.multiMatch.Joins = append(
-		r.multiMatch.Joins,
+	mm.Joins = append(
+		mm.Joins,
 		&search.Join{
 			TableName:  r.activeCollectionName,
 			TableAlias: r.multiMatchActiveTableAlias,
@@ -535,8 +560,9 @@ func (r *runner) processActiveProps() (*search.ResolverResult, error) {
 			}
 
 			if r.withMultiMatch {
-				r.multiMatch.ValueIdentifier = dbutils.JSONExtract(r.resolver.app.Dialect(), r.multiMatchActiveTableAlias+"."+inflector.Columnify(prop), jsonPathStr)
-				result.MultiMatchSubQuery = r.multiMatch
+				mm := r.ensureMultiMatch()
+				mm.ValueIdentifier = dbutils.JSONExtract(r.resolver.app.Dialect(), r.multiMatchActiveTableAlias+"."+inflector.Columnify(prop), jsonPathStr)
+				result.MultiMatchSubQuery = mm
 			}
 
 			return result, nil
@@ -648,11 +674,12 @@ func (r *runner) processActiveProps() (*search.ResolverResult, error) {
 				r.withMultiMatch = !hasUniqueIndex
 			}
 
+			mm := r.ensureMultiMatch()
 			newTableAlias2 := r.multiMatchActiveTableAlias + "_" + cleanProp + r.resolver.joinAliasSuffix
 
 			if !isBackRelMultiple {
-				r.multiMatch.Joins = append(
-					r.multiMatch.Joins,
+				mm.Joins = append(
+					mm.Joins,
 					&search.Join{
 						TableName:  newCollectionName,
 						TableAlias: newTableAlias2,
@@ -661,8 +688,8 @@ func (r *runner) processActiveProps() (*search.ResolverResult, error) {
 				)
 			} else {
 				jeAlias2 := "__je_" + newTableAlias2
-				r.multiMatch.Joins = append(
-					r.multiMatch.Joins,
+				mm.Joins = append(
+					mm.Joins,
 					&search.Join{
 						TableName:  newCollectionName,
 						TableAlias: newTableAlias2,
@@ -751,12 +778,13 @@ func (r *runner) processActiveProps() (*search.ResolverResult, error) {
 			r.withMultiMatch = true // enable multimatch if not already
 		}
 
+		mm := r.ensureMultiMatch()
 		newTableAlias2 := r.multiMatchActiveTableAlias + "_" + cleanFieldName
 		prefixedFieldName2 := r.multiMatchActiveTableAlias + "." + cleanFieldName
 
 		if !relField.IsMultiple() {
-			r.multiMatch.Joins = append(
-				r.multiMatch.Joins,
+			mm.Joins = append(
+				mm.Joins,
 				&search.Join{
 					TableName:  inflector.Columnify(newCollectionName),
 					TableAlias: newTableAlias2,
@@ -765,8 +793,8 @@ func (r *runner) processActiveProps() (*search.ResolverResult, error) {
 			)
 		} else {
 			jeAlias2 := r.multiMatchActiveTableAlias + "_" + cleanFieldName + "_je"
-			r.multiMatch.Joins = append(
-				r.multiMatch.Joins,
+			mm.Joins = append(
+				mm.Joins,
 				&search.Join{
 					TableName:  dbutils.JSONEach(r.resolver.app.Dialect(), prefixedFieldName2),
 					TableAlias: jeAlias2,
@@ -818,9 +846,10 @@ func (r *runner) finalizeActivePropsProcessing(collection *Collection, prop stri
 		}
 
 		if r.withMultiMatch {
+			mm := r.ensureMultiMatch()
 			jePair2 := r.multiMatchActiveTableAlias + "." + cleanFieldName
-			r.multiMatch.ValueIdentifier = dbutils.JSONArrayLength(r.resolver.app.Dialect(), jePair2)
-			result.MultiMatchSubQuery = r.multiMatch
+			mm.ValueIdentifier = dbutils.JSONArrayLength(r.resolver.app.Dialect(), jePair2)
+			result.MultiMatchSubQuery = mm
 		}
 
 		return result, nil
@@ -846,16 +875,17 @@ func (r *runner) finalizeActivePropsProcessing(collection *Collection, prop stri
 		}
 
 		if r.withMultiMatch {
+			mm := r.ensureMultiMatch()
 			jePair2 := r.multiMatchActiveTableAlias + "." + cleanFieldName
 			jeAlias2 := "__je_" + r.multiMatchActiveTableAlias + "_" + cleanFieldName + r.resolver.joinAliasSuffix
 
-			r.multiMatch.Joins = append(r.multiMatch.Joins, &search.Join{
+			mm.Joins = append(mm.Joins, &search.Join{
 				TableName:  dbutils.JSONEach(r.resolver.app.Dialect(), jePair2),
 				TableAlias: jeAlias2,
 			})
-			r.multiMatch.ValueIdentifier = fmt.Sprintf("[[%s.value]]", jeAlias2)
+			mm.ValueIdentifier = fmt.Sprintf("[[%s.value]]", jeAlias2)
 
-			result.MultiMatchSubQuery = r.multiMatch
+			result.MultiMatchSubQuery = mm
 		}
 
 		return result, nil
@@ -868,8 +898,9 @@ func (r *runner) finalizeActivePropsProcessing(collection *Collection, prop stri
 	}
 
 	if r.withMultiMatch {
-		r.multiMatch.ValueIdentifier = "[[" + r.multiMatchActiveTableAlias + "." + cleanFieldName + "]]"
-		result.MultiMatchSubQuery = r.multiMatch
+		mm := r.ensureMultiMatch()
+		mm.ValueIdentifier = "[[" + r.multiMatchActiveTableAlias + "." + cleanFieldName + "]]"
+		result.MultiMatchSubQuery = mm
 	}
 
 	// allow querying only auth records with emails marked as public

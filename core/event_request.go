@@ -146,7 +146,7 @@ func (e *RequestEvent) initRequestInfo() error {
 		Context: infoCtx,
 		Method:  e.Request.Method,
 		Query:   map[string]string{},
-		Headers: map[string]string{},
+		Headers: make(map[string]string, len(e.Request.Header)),
 		Body:    map[string]any{},
 	}
 
@@ -155,10 +155,36 @@ func (e *RequestEvent) initRequestInfo() error {
 	}
 
 	// extract the first value of all query params
-	query := e.Request.URL.Query()
-	for k, v := range query {
-		if len(v) > 0 {
-			info.Query[k] = v[0]
+	if rawQuery := e.Request.URL.RawQuery; rawQuery != "" {
+		if strings.ContainsAny(rawQuery, ";%") {
+			query := e.Request.URL.Query()
+			for k, v := range query {
+				if len(v) > 0 {
+					info.Query[k] = v[0]
+				}
+			}
+		} else {
+			for q := rawQuery; q != ""; {
+				var part string
+				if idx := strings.IndexByte(q, '&'); idx >= 0 {
+					part, q = q[:idx], q[idx+1:]
+				} else {
+					part, q = q, ""
+				}
+				if part == "" {
+					continue
+				}
+				k, v, _ := strings.Cut(part, "=")
+				if strings.IndexByte(k, '+') >= 0 {
+					k = strings.ReplaceAll(k, "+", " ")
+				}
+				if _, exists := info.Query[k]; !exists {
+					if strings.IndexByte(v, '+') >= 0 {
+						v = strings.ReplaceAll(v, "+", " ")
+					}
+					info.Query[k] = v
+				}
+			}
 		}
 	}
 

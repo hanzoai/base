@@ -43,7 +43,7 @@ func (s *SortField) BuildExpr(fieldResolver FieldResolver) (string, error) {
 		return "", fmt.Errorf("invalid sort field %q", s.Name)
 	}
 
-	return fmt.Sprintf("%s %s", result.Identifier, s.Direction), nil
+	return result.Identifier + " " + s.Direction, nil
 }
 
 // ParseSortFromString parses the provided string expression
@@ -53,16 +53,31 @@ func (s *SortField) BuildExpr(fieldResolver FieldResolver) (string, error) {
 //
 //	fields := search.ParseSortFromString("-name,+created")
 func ParseSortFromString(str string) (fields []SortField) {
-	data := strings.Split(str, ",")
+	fields = make([]SortField, 0, strings.Count(str, ",")+1)
 
-	for _, field := range data {
+	for {
+		var field string
+		idx := strings.IndexByte(str, ',')
+		if idx < 0 {
+			field = str
+		} else {
+			field = str[:idx]
+		}
+
 		// trim whitespaces
 		field = strings.TrimSpace(field)
 		if strings.HasPrefix(field, "-") {
-			fields = append(fields, SortField{strings.TrimPrefix(field, "-"), SortDesc})
+			fields = append(fields, SortField{field[1:], SortDesc})
+		} else if strings.HasPrefix(field, "+") {
+			fields = append(fields, SortField{field[1:], SortAsc})
 		} else {
-			fields = append(fields, SortField{strings.TrimPrefix(field, "+"), SortAsc})
+			fields = append(fields, SortField{field, SortAsc})
 		}
+
+		if idx < 0 {
+			break
+		}
+		str = str[idx+1:]
 	}
 
 	return

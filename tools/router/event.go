@@ -174,7 +174,7 @@ func (e *Event) setResponseHeaderIfEmpty(key, value string) {
 func (e *Event) String(status int, data string) error {
 	e.setResponseHeaderIfEmpty(headerContentType, "text/plain; charset=utf-8")
 	e.Response.WriteHeader(status)
-	_, err := e.Response.Write([]byte(data))
+	_, err := io.WriteString(e.Response, data)
 	return err
 }
 
@@ -182,7 +182,7 @@ func (e *Event) String(status int, data string) error {
 func (e *Event) HTML(status int, data string) error {
 	e.setResponseHeaderIfEmpty(headerContentType, "text/html; charset=utf-8")
 	e.Response.WriteHeader(status)
-	_, err := e.Response.Write([]byte(data))
+	_, err := io.WriteString(e.Response, data)
 	return err
 }
 
@@ -197,10 +197,13 @@ func (e *Event) JSON(status int, data any) error {
 	e.setResponseHeaderIfEmpty(headerContentType, "application/json")
 	e.Response.WriteHeader(status)
 
-	rawFields := e.Request.URL.Query().Get(jsonFieldsParam)
+	// error response or no fields query parameter present
+	if status < 200 || status > 299 || !strings.Contains(e.Request.URL.RawQuery, jsonFieldsParam) {
+		return json.NewEncoder(e.Response).Encode(data)
+	}
 
-	// error response or no fields to pick
-	if rawFields == "" || status < 200 || status > 299 {
+	rawFields := e.Request.URL.Query().Get(jsonFieldsParam)
+	if rawFields == "" {
 		return json.NewEncoder(e.Response).Encode(data)
 	}
 

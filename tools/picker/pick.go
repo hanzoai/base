@@ -3,9 +3,24 @@ package picker
 import (
 	"encoding/json"
 	"strings"
+	"sync"
+	"sync/atomic"
 
 	"hanzo.ai/base/tools/search"
 	"hanzo.ai/base/tools/tokenizer"
+)
+
+type pickNode struct {
+	children    map[string]*pickNode
+	hasWildcard bool
+	wildcardMod Modifier
+	leaf        bool
+	mod         Modifier
+}
+
+var (
+	parsedFieldsCache      sync.Map
+	parsedFieldsCacheCount atomic.Int64
 )
 
 // Pick converts data into a []any, map[string]any, etc. (using json marshal->unmarshal)
@@ -20,7 +35,7 @@ import (
 //	data := map[string]any{"a": 1, "b": 2, "c": map[string]any{"c1": 11, "c2": 22}}
 //	Pick(data, "a,c.c1") // map[string]any{"a": 1, "c": map[string]any{"c1": 11}}
 func Pick(data any, rawFields string) (any, error) {
-	parsedFields, err := parseFields(rawFields)
+	parsedFields, err := parseFieldsTree(rawFields)
 	if err != nil {
 		return nil, err
 	}
@@ -51,16 +66,24 @@ func Pick(data any, rawFields string) (any, error) {
 
 	if isSearchResult {
 		if decodedMap, ok := decoded.(map[string]any); ok {
-			pickParsedFields(decodedMap["items"], parsedFields)
+			if err := pickParsedFields(decodedMap["items"], parsedFields); err != nil {
+				return nil, err
+			}
 		}
 	} else {
-		pickParsedFields(decoded, parsedFields)
+		if err := pickParsedFields(decoded, parsedFields); err != nil {
+			return nil, err
+		}
 	}
 
 	return decoded, nil
 }
 
-func parseFields(rawFields string) (map[string]Modifier, error) {
+func parseFieldsTree(rawFields string) (*pickNode, error) {
+	if cached, ok := parsedFieldsCache.Load(rawFields); ok {
+		return cached.(*pickNode), nil
+	}
+
 	t := tokenizer.NewFromString(rawFields)
 
 	fields, err := t.ScanAll()
@@ -68,32 +91,79 @@ func parseFields(rawFields string) (map[string]Modifier, error) {
 		return nil, err
 	}
 
-	result := make(map[string]Modifier, len(fields))
+	root := &pickNode{}
 
 	for _, f := range fields {
-		parts := strings.SplitN(strings.TrimSpace(f), ":", 2)
+		trimmed := strings.TrimSpace(f)
+		path, rawMod, hasMod := strings.Cut(trimmed, ":")
 
-		if len(parts) > 1 {
-			m, err := initModifer(parts[1])
+		var mod Modifier
+		if hasMod {
+			mod, err = initModifer(rawMod)
 			if err != nil {
 				return nil, err
 			}
-			result[parts[0]] = m
-		} else {
-			result[parts[0]] = nil
+		}
+
+		curr := root
+		rest := path
+		for {
+			seg, next, hasDot := strings.Cut(rest, ".")
+			if !hasDot {
+				if seg == "*" {
+					curr.hasWildcard = true
+					curr.wildcardMod = mod
+				} else {
+					if curr.children == nil {
+						curr.children = make(map[string]*pickNode, 4)
+					}
+					child := curr.children[seg]
+					if child == nil {
+						child = &pickNode{}
+						curr.children[seg] = child
+					}
+					child.leaf = true
+					child.mod = mod
+				}
+				break
+			}
+
+			if curr.children == nil {
+				curr.children = make(map[string]*pickNode, 4)
+			}
+			child := curr.children[seg]
+			if child == nil {
+				child = &pickNode{}
+				curr.children[seg] = child
+			}
+			curr = child
+			rest = next
 		}
 	}
 
-	return result, nil
+	if parsedFieldsCacheCount.Load() < 500 {
+		if _, loaded := parsedFieldsCache.LoadOrStore(rawFields, root); !loaded {
+			parsedFieldsCacheCount.Add(1)
+		}
+	}
+
+	return root, nil
 }
 
-func pickParsedFields(data any, fields map[string]Modifier) error {
+func pickParsedFields(data any, node *pickNode) error {
+	if node == nil || (len(node.children) == 0 && !node.hasWildcard) {
+		return nil // nothing to pick
+	}
+	if len(node.children) == 0 && node.hasWildcard && node.wildcardMod == nil {
+		return nil // wildcard without modifier keeps everything untouched
+	}
+
 	switch v := data.(type) {
 	case map[string]any:
-		pickMapFields(v, fields)
+		return pickMapFields(v, node)
 	case []map[string]any:
 		for _, item := range v {
-			if err := pickMapFields(item, fields); err != nil {
+			if err := pickMapFields(item, node); err != nil {
 				return err
 			}
 		}
@@ -107,8 +177,10 @@ func pickParsedFields(data any, fields map[string]Modifier) error {
 		}
 
 		for _, item := range v {
-			if err := pickMapFields(item.(map[string]any), fields); err != nil {
-				return nil
+			if m, ok := item.(map[string]any); ok {
+				if err := pickMapFields(m, node); err != nil {
+					return nil
+				}
 			}
 		}
 	}
@@ -116,66 +188,36 @@ func pickParsedFields(data any, fields map[string]Modifier) error {
 	return nil
 }
 
-func pickMapFields(data map[string]any, fields map[string]Modifier) error {
-	if len(fields) == 0 {
-		return nil // nothing to pick
-	}
-
-	if m, ok := fields["*"]; ok {
-		// append all missing root level data keys
-		for k := range data {
-			var exists bool
-
-			for f := range fields {
-				if strings.HasPrefix(f+".", k+".") {
-					exists = true
-					break
-				}
-			}
-
-			if !exists {
-				fields[k] = m
-			}
-		}
-	}
-
-DataLoop:
-	for k := range data {
-		matchingFields := make(map[string]Modifier, len(fields))
-		for f, m := range fields {
-			if strings.HasPrefix(f+".", k+".") {
-				matchingFields[f] = m
+func pickMapFields(data map[string]any, node *pickNode) error {
+	for k, val := range data {
+		child := node.children[k]
+		if child == nil {
+			if !node.hasWildcard {
+				delete(data, k)
 				continue
 			}
-		}
-
-		if len(matchingFields) == 0 {
-			delete(data, k)
-			continue DataLoop
-		}
-
-		// remove the current key from the matching fields path
-		for f, m := range matchingFields {
-			remains := strings.TrimSuffix(strings.TrimPrefix(f+".", k+"."), ".")
-
-			// final key
-			if remains == "" {
-				if m != nil {
-					var err error
-					data[k], err = m.Modify(data[k])
-					if err != nil {
-						return err
-					}
+			if node.wildcardMod != nil {
+				modified, err := node.wildcardMod.Modify(val)
+				if err != nil {
+					return err
 				}
-				continue DataLoop
+				data[k] = modified
 			}
-
-			// cleanup the old field key and continue with the rest of the field path
-			delete(matchingFields, f)
-			matchingFields[remains] = m
+			continue
 		}
 
-		if err := pickParsedFields(data[k], matchingFields); err != nil {
+		if child.leaf {
+			if child.mod != nil {
+				modified, err := child.mod.Modify(val)
+				if err != nil {
+					return err
+				}
+				data[k] = modified
+			}
+			continue
+		}
+
+		if err := pickParsedFields(val, child); err != nil {
 			return err
 		}
 	}

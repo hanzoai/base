@@ -2,12 +2,11 @@ package picker
 
 import (
 	"errors"
-	"regexp"
 	"strings"
+	"unicode"
 
 	"github.com/spf13/cast"
 	"golang.org/x/net/html"
-	"hanzo.ai/base/tools/list"
 )
 
 func init() {
@@ -16,18 +15,16 @@ func init() {
 	}
 }
 
-var whitespaceRegex = regexp.MustCompile(`\s+`)
-
-var excludeTags = []string{
-	"head", "style", "script", "iframe", "embed", "applet", "object",
-	"svg", "img", "picture", "dialog", "template", "button", "form",
-	"textarea", "input", "select", "option",
+var excludeTags = map[string]struct{}{
+	"head": {}, "style": {}, "script": {}, "iframe": {}, "embed": {}, "applet": {}, "object": {},
+	"svg": {}, "img": {}, "picture": {}, "dialog": {}, "template": {}, "button": {}, "form": {},
+	"textarea": {}, "input": {}, "select": {}, "option": {},
 }
 
-var inlineTags = []string{
-	"a", "abbr", "acronym", "b", "bdo", "big", "br", "button",
-	"cite", "code", "em", "i", "label", "q", "small", "span",
-	"strong", "strike", "sub", "sup", "time",
+var inlineTags = map[string]struct{}{
+	"a": {}, "abbr": {}, "acronym": {}, "b": {}, "bdo": {}, "big": {}, "br": {}, "button": {},
+	"cite": {}, "code": {}, "em": {}, "i": {}, "label": {}, "q": {}, "small": {}, "span": {},
+	"strong": {}, "strike": {}, "sub": {}, "sup": {}, "time": {},
 }
 
 var _ Modifier = (*excerptModifier)(nil)
@@ -65,6 +62,22 @@ func newExcerptModifier(args ...string) (*excerptModifier, error) {
 	return &excerptModifier{max, withEllipsis}, nil
 }
 
+func appendCollapsedWhitespace(builder *strings.Builder, s string, hasPrevSpace bool) bool {
+	inSpace := hasPrevSpace
+	for _, r := range s {
+		if unicode.IsSpace(r) {
+			if !inSpace {
+				builder.WriteByte(' ')
+				inSpace = true
+			}
+		} else {
+			builder.WriteRune(r)
+			inSpace = false
+		}
+	}
+	return inSpace
+}
+
 // Modify implements the [Modifier.Modify] interface method.
 //
 // It returns a plain text excerpt/short-description from a formatted
@@ -77,62 +90,67 @@ func (m *excerptModifier) Modify(value any) (any, error) {
 		return value, nil
 	}
 
-	var builder strings.Builder
+	var result string
 
-	doc, err := html.Parse(strings.NewReader(strValue))
-	if err != nil {
-		return "", err
-	}
+	// fast path for plain text without HTML tags or entities
+	if !strings.ContainsAny(strValue, "<&") {
+		var builder strings.Builder
+		builder.Grow(min(len(strValue), m.max+4))
+		appendCollapsedWhitespace(&builder, strValue, true)
+		result = strings.TrimSpace(builder.String())
+	} else {
+		var builder strings.Builder
 
-	var hasPrevSpace bool
-
-	// for all node types and more details check
-	// https://pkg.go.dev/golang.org/x/net/html#Parse
-	var stripTags func(*html.Node)
-	stripTags = func(n *html.Node) {
-		switch n.Type {
-		case html.TextNode:
-			// collapse multiple spaces into one
-			txt := whitespaceRegex.ReplaceAllString(n.Data, " ")
-
-			if hasPrevSpace {
-				txt = strings.TrimLeft(txt, " ")
-			}
-
-			if txt != "" {
-				hasPrevSpace = strings.HasSuffix(txt, " ")
-
-				builder.WriteString(txt)
-			}
+		doc, err := html.Parse(strings.NewReader(strValue))
+		if err != nil {
+			return "", err
 		}
 
-		// excerpt max has been reached => no need to further iterate
-		// (+2 for the extra whitespace suffix/prefix that will be trimmed later)
-		if builder.Len() > m.max+2 {
-			return
-		}
+		var hasPrevSpace bool
 
-		for c := n.FirstChild; c != nil; c = c.NextSibling {
-			if c.Type != html.ElementNode || !list.ExistInSlice(c.Data, excludeTags) {
-				isBlock := c.Type == html.ElementNode && !list.ExistInSlice(c.Data, inlineTags)
+		// for all node types and more details check
+		// https://pkg.go.dev/golang.org/x/net/html#Parse
+		var stripTags func(*html.Node)
+		stripTags = func(n *html.Node) {
+			switch n.Type {
+			case html.TextNode:
+				hasPrevSpace = appendCollapsedWhitespace(&builder, n.Data, hasPrevSpace)
+			}
 
-				if isBlock && !hasPrevSpace {
-					builder.WriteString(" ")
-					hasPrevSpace = true
+			// excerpt max has been reached => no need to further iterate
+			// (+2 for the extra whitespace suffix/prefix that will be trimmed later)
+			if builder.Len() > m.max+2 {
+				return
+			}
+
+			for c := n.FirstChild; c != nil; c = c.NextSibling {
+				if c.Type == html.ElementNode {
+					if _, excluded := excludeTags[c.Data]; excluded {
+						continue
+					}
+					_, isInline := inlineTags[c.Data]
+					isBlock := !isInline
+
+					if isBlock && !hasPrevSpace {
+						builder.WriteByte(' ')
+						hasPrevSpace = true
+					}
+
+					stripTags(c)
+
+					if isBlock && !hasPrevSpace {
+						builder.WriteByte(' ')
+						hasPrevSpace = true
+					}
+				} else {
+					stripTags(c)
 				}
-
-				stripTags(c)
-
-				if isBlock && !hasPrevSpace {
-					builder.WriteString(" ")
-					hasPrevSpace = true
-				}
 			}
 		}
-	}
-	stripTags(doc)
+		stripTags(doc)
 
-	result := strings.TrimSpace(builder.String())
+		result = strings.TrimSpace(builder.String())
+	}
 
 	if len(result) > m.max {
 		// note: casted to []rune to properly account for multi-byte chars
