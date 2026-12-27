@@ -31,6 +31,7 @@ import (
 	"time"
 
 	"github.com/valyala/fasthttp"
+	"hanzo.ai/base/tools/zappq"
 	"zap-proto.io/go/transport"
 	zaphttp "zap-proto.io/http"
 )
@@ -66,6 +67,9 @@ func resolveIAM(endpoint string, timeout time.Duration) (baseURL string, client 
 	switch {
 	case strings.HasPrefix(low, "http://"), strings.HasPrefix(low, "https://"):
 		return ep, &http.Client{Timeout: timeout}
+	case strings.HasPrefix(low, "zap+tls://"):
+		err := fmt.Errorf("iam zap: non-pure-PQ endpoint %q refused: %w", ep, transport.ErrPurePQRequired)
+		return "http://iam.invalid", &http.Client{Timeout: timeout, Transport: zappq.ErrorTransport{Err: err}}
 	case strings.HasPrefix(low, zapPurePQScheme):
 		ep = ep[len(zapPurePQScheme):]
 		purePQ = true

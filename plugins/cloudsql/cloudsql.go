@@ -27,10 +27,12 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"time"
 
 	"hanzo.ai/base/apis"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tools/router"
+	"hanzo.ai/base/tools/zappq"
 	"hanzo.ai/dbx"
 )
 
@@ -111,15 +113,27 @@ func Register(app core.App, config Config) error {
 		config.ProxyPort = config.ComputePort
 	}
 
-	metaURL, err := url.Parse(config.MetaURL)
+	resolvedMetaURL, metaClient, _, _, err := zappq.ResolveHTTP(config.MetaURL, 30*time.Second, "CLOUDSQL", true)
 	if err != nil {
 		return fmt.Errorf("cloudsql: invalid meta URL: %w", err)
 	}
 
+	metaURL, err := url.Parse(resolvedMetaURL)
+	if err != nil {
+		return fmt.Errorf("cloudsql: invalid meta URL: %w", err)
+	}
+
+	metaProxy := httputil.NewSingleHostReverseProxy(metaURL)
+	if metaClient.Transport != nil {
+		metaProxy.Transport = metaClient.Transport
+	}
+
 	p := &plugin{
-		app:       app,
-		config:    config,
-		metaProxy: httputil.NewSingleHostReverseProxy(metaURL),
+		app:         app,
+		config:      config,
+		metaBaseURL: strings.TrimRight(resolvedMetaURL, "/"),
+		metaClient:  metaClient,
+		metaProxy:   metaProxy,
 		orgDB: &orgDBMap{
 			databases: make(map[string]*OrgDatabase),
 		},
@@ -147,10 +161,12 @@ func Register(app core.App, config Config) error {
 }
 
 type plugin struct {
-	app       core.App
-	config    Config
-	metaProxy *httputil.ReverseProxy
-	orgDB     *orgDBMap
+	app         core.App
+	config      Config
+	metaBaseURL string
+	metaClient  *http.Client
+	metaProxy   *httputil.ReverseProxy
+	orgDB       *orgDBMap
 }
 
 // OrgDatabase holds Cloud SQL database info for a base.
@@ -585,7 +601,10 @@ func (p *plugin) dropDatabase(dbName string) error {
 }
 
 func (p *plugin) executeMetaQuery(sql string) error {
-	metaURL := strings.TrimRight(p.config.MetaURL, "/")
+	metaURL := p.metaBaseURL
+	if metaURL == "" {
+		metaURL = strings.TrimRight(p.config.MetaURL, "/")
+	}
 	reqBody := fmt.Sprintf(`{"query":"%s"}`, strings.ReplaceAll(sql, `"`, `\"`))
 
 	req, err := http.NewRequest("POST", metaURL+"/query", strings.NewReader(reqBody))
@@ -594,7 +613,11 @@ func (p *plugin) executeMetaQuery(sql string) error {
 	}
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := http.DefaultClient.Do(req)
+	hc := p.metaClient
+	if hc == nil {
+		hc = http.DefaultClient
+	}
+	resp, err := hc.Do(req)
 	if err != nil {
 		return fmt.Errorf("cloudsql: meta request failed: %w", err)
 	}

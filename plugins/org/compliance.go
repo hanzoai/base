@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"hanzo.ai/base/tools/zappq"
 )
 
 // ComplianceClient handles communication with the luxfi/compliance service.
@@ -22,15 +24,17 @@ type ComplianceClient struct {
 
 // NewComplianceClient creates a client for the compliance service.
 func NewComplianceClient(baseURL, apiKey string) *ComplianceClient {
-	if baseURL == "" {
+	if strings.TrimSpace(baseURL) == "" {
 		return nil
 	}
+	resolvedURL, hc, _, _, err := zappq.ResolveHTTP(baseURL, 30*time.Second, "COMPLIANCE", true)
+	if err != nil {
+		resolvedURL = "http://compliance.invalid"
+	}
 	return &ComplianceClient{
-		baseURL: strings.TrimRight(baseURL, "/"),
-		apiKey:  apiKey,
-		httpClient: &http.Client{
-			Timeout: 30 * time.Second,
-		},
+		baseURL:    strings.TrimRight(resolvedURL, "/"),
+		apiKey:     apiKey,
+		httpClient: hc,
 	}
 }
 

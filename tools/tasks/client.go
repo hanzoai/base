@@ -34,6 +34,7 @@ import (
 	"sync"
 	"time"
 
+	"hanzo.ai/base/tools/zappq"
 	luxlog "lux.network/log"
 	"lux.network/zap"
 )
@@ -83,13 +84,16 @@ type scheduleEntry struct {
 
 // Client manages both one-shot tasks and recurring schedules.
 type Client struct {
-	tasksURL   string
-	zapAddr    string
-	httpClient *http.Client
-	handler    Handler
-	logger     luxlog.Logger
-	mu         sync.RWMutex
-	schedules  map[string]*scheduleEntry
+	tasksURL    string
+	zapAddr     string
+	zapDialAddr string
+	zapPurePQ   bool
+	zapParseErr error
+	httpClient  *http.Client
+	handler     Handler
+	logger      luxlog.Logger
+	mu          sync.RWMutex
+	schedules   map[string]*scheduleEntry
 
 	zapOnce sync.Once
 	zapNode *zap.Node
@@ -99,17 +103,46 @@ type Client struct {
 
 // New creates a Client.
 // If both tasksURL and zapAddr are empty, everything runs locally.
-// If zapAddr is set, ZAP transport is preferred. HTTP is fallback.
+// If zapAddr is set, ZAP transport is preferred. When zap+pq:// or
+// zap+purepq:// (or HANZO_ZAP_REQUIRE_PQ=true) is configured, the client fails
+// closed on Pure-PQ mTLS 1.3 and never silently downgrades to plaintext HTTP or
+// local execution.
 func New(tasksURL, zapAddr string, handler Handler) *Client {
+	hc := &http.Client{
+		Timeout: 10 * time.Second,
+	}
+	resolvedTasksURL := strings.TrimSpace(tasksURL)
+	if zappq.IsZAPEndpoint(resolvedTasksURL) {
+		u, zc, _, _, err := zappq.ResolveHTTP(resolvedTasksURL, 10*time.Second, "TASKS", true)
+		hc = zc
+		if err != nil {
+			resolvedTasksURL = "http://tasks.invalid"
+		} else {
+			resolvedTasksURL = u
+		}
+	}
+
+	rawZap := strings.TrimSpace(zapAddr)
+	var zapDialAddr string
+	var zapPurePQ bool
+	var zapParseErr error
+	if rawZap != "" {
+		addr, _, pq, err := zappq.ParseAddr(rawZap, false)
+		zapDialAddr = addr
+		zapPurePQ = pq
+		zapParseErr = err
+	}
+
 	return &Client{
-		tasksURL: tasksURL,
-		zapAddr:  zapAddr,
-		httpClient: &http.Client{
-			Timeout: 10 * time.Second,
-		},
-		handler:   handler,
-		logger:    luxlog.New("component", "tasks"),
-		schedules: make(map[string]*scheduleEntry),
+		tasksURL:    resolvedTasksURL,
+		zapAddr:     rawZap,
+		zapDialAddr: zapDialAddr,
+		zapPurePQ:   zapPurePQ,
+		zapParseErr: zapParseErr,
+		httpClient:  hc,
+		handler:     handler,
+		logger:      luxlog.New("component", "tasks"),
+		schedules:   make(map[string]*scheduleEntry),
 	}
 }
 
@@ -143,6 +176,8 @@ func (c *Client) Add(name, schedule string, fn func()) error {
 		if c.zapAddr != "" {
 			if err := c.scheduleZAP(name, dur); err == nil {
 				scheduled = true
+			} else if c.zapPurePQ {
+				return err
 			} else {
 				c.logger.Warn("tasks: ZAP schedule failed", "name", name, "error", err)
 			}
@@ -328,8 +363,12 @@ func (c *Client) Now(taskType string, payload map[string]any) error {
 		return c.execDirect(taskType, payload)
 	}
 	if c.zapAddr != "" {
-		if err := c.submitZAP(taskType, payload); err == nil {
+		err := c.submitZAP(taskType, payload)
+		if err == nil {
 			return nil
+		}
+		if c.zapPurePQ {
+			return err
 		}
 		c.logger.Warn("taskqueue: ZAP submit failed, falling back to HTTP",
 			"type", taskType, "zapAddr", c.zapAddr)
@@ -366,22 +405,39 @@ func (c *Client) Stop() {
 // is told where it is.
 func (c *Client) connectZAP() error {
 	c.zapOnce.Do(func() {
-		c.zapNode = zap.NewNode(zap.NodeConfig{
+		if c.zapParseErr != nil {
+			c.zapErr = fmt.Errorf("taskqueue: zap config %s: %w", c.zapAddr, c.zapParseErr)
+			return
+		}
+		dialAddr := c.zapDialAddr
+		if dialAddr == "" {
+			dialAddr = c.zapAddr
+		}
+		cfg := zap.NodeConfig{
 			NodeID:      "tasks-sdk",
 			ServiceType: "_tasks-sdk._tcp",
 			NoDiscovery: true,
-		})
-		if err := c.zapNode.ConnectDirect(c.zapAddr); err != nil {
-			c.zapErr = fmt.Errorf("taskqueue: zap connect %s: %w", c.zapAddr, err)
+		}
+		if c.zapPurePQ || zappq.EnvRequirePQ() {
+			tlsCfg, err := zappq.LoadTLSConfig(dialAddr, nil, false, "TASKS")
+			if err != nil {
+				c.zapErr = fmt.Errorf("taskqueue: pure-PQ TLS config for %s: %w", c.zapAddr, err)
+				return
+			}
+			cfg.TLS = tlsCfg
+		}
+		c.zapNode = zap.NewNode(cfg)
+		if err := c.zapNode.ConnectDirect(dialAddr); err != nil {
+			c.zapErr = fmt.Errorf("taskqueue: zap connect %s: %w", dialAddr, err)
 			return
 		}
 		peers := c.zapNode.Peers()
 		if len(peers) > 0 {
 			c.zapPeer = peers[0]
 		} else {
-			c.zapPeer = c.zapAddr
+			c.zapPeer = dialAddr
 		}
-		c.logger.Info("taskqueue: ZAP connected", "addr", c.zapAddr, "peer", c.zapPeer)
+		c.logger.Info("taskqueue: ZAP connected", "addr", dialAddr, "peer", c.zapPeer, "purePQ", cfg.TLS != nil)
 	})
 	return c.zapErr
 }

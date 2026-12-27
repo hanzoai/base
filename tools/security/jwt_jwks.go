@@ -22,6 +22,7 @@ import (
 	"golang.org/x/sync/singleflight"
 
 	"hanzo.ai/base/tools/cache"
+	"hanzo.ai/base/tools/zappq"
 )
 
 // AlgMLDSA65 is the JOSE `alg` value for FIPS 204 ML-DSA-65 (NIST security
@@ -242,12 +243,23 @@ func (c *JWKSCache) FetchKey(ctx context.Context, jwksURL, kid string) (*JWK, er
 }
 
 func (c *JWKSCache) fetchFromRemote(ctx context.Context, jwksURL string) ([]*JWK, error) {
-	req, err := http.NewRequestWithContext(ctx, "GET", jwksURL, nil)
+	targetURL := jwksURL
+	hc := c.client
+	if zappq.IsZAPEndpoint(jwksURL) {
+		resolvedURL, zc, _, _, err := zappq.ResolveHTTP(jwksURL, 10*time.Second, "IAM", true)
+		if err != nil {
+			return nil, fmt.Errorf("jwks: zap endpoint: %w", err)
+		}
+		targetURL = resolvedURL
+		hc = zc
+	}
+
+	req, err := http.NewRequestWithContext(ctx, "GET", targetURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("jwks: create request: %w", err)
 	}
 
-	resp, err := c.client.Do(req)
+	resp, err := hc.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("jwks: fetch failed: %w", err)
 	}

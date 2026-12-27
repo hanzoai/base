@@ -32,7 +32,10 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"sync"
 	"time"
+
+	"hanzo.ai/base/tools/zappq"
 )
 
 const (
@@ -55,10 +58,14 @@ type S3 struct {
 
 	Bucket       string
 	Region       string
-	Endpoint     string // can be with or without the schema
+	Endpoint     string // can be with or without the schema (http://, https://, zap+pq://, zap+purepq://)
 	AccessKey    string
 	SecretKey    string
 	UsePathStyle bool
+
+	zapOnce   sync.Once
+	zapClient HTTPClient
+	zapErr    error
 }
 
 // URL constructs an S3 request URL based on the current configuration.
@@ -75,6 +82,18 @@ func (s3 *S3) URL(path string) string {
 	if after, ok := strings.CutPrefix(endpoint, "https://"); ok {
 		endpoint = after
 	} else if after, ok := strings.CutPrefix(endpoint, "http://"); ok {
+		endpoint = after
+		scheme = "http"
+	} else if after, ok := strings.CutPrefix(endpoint, zappq.SchemePurePQ); ok {
+		endpoint = after
+		scheme = "http"
+	} else if after, ok := strings.CutPrefix(endpoint, zappq.SchemePQ); ok {
+		endpoint = after
+		scheme = "http"
+	} else if after, ok := strings.CutPrefix(endpoint, zappq.SchemePlain); ok {
+		endpoint = after
+		scheme = "http"
+	} else if after, ok := strings.CutPrefix(endpoint, zappq.SchemeTLS); ok {
 		endpoint = after
 		scheme = "http"
 	}
@@ -115,7 +134,22 @@ func (s3 *S3) SignAndSend(req *http.Request) (*http.Response, error) {
 
 	client := s3.Client
 	if client == nil {
-		client = http.DefaultClient
+		if zappq.IsZAPEndpoint(s3.Endpoint) {
+			s3.zapOnce.Do(func() {
+				_, hc, _, _, err := zappq.ResolveHTTP(s3.Endpoint, 0, "S3", true)
+				if err != nil {
+					s3.zapErr = err
+					return
+				}
+				s3.zapClient = hc
+			})
+			if s3.zapErr != nil {
+				return nil, s3.zapErr
+			}
+			client = s3.zapClient
+		} else {
+			client = http.DefaultClient
+		}
 	}
 
 	resp, err := client.Do(req)

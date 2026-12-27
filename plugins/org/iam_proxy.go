@@ -56,7 +56,8 @@ func (p *plugin) registerIAMProxy(r *router.Router[*core.RequestEvent]) {
 	if endpoint == "" {
 		return // platform.Register already errored on this
 	}
-	upstreamBase, err := url.Parse(endpoint)
+	resolvedEndpoint, baseClient := resolveIAM(endpoint, 0)
+	upstreamBase, err := url.Parse(resolvedEndpoint)
 	if err != nil {
 		p.app.Logger().Error("platform: invalid IAMEndpoint for /v1/iam proxy",
 			"endpoint", endpoint, "err", err)
@@ -77,7 +78,7 @@ func (p *plugin) registerIAMProxy(r *router.Router[*core.RequestEvent]) {
 	// Streaming-friendly otherwise: no global timeout, since the request's
 	// context cancellation handles abandonment.
 	noFollow := func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
-	client := &http.Client{Timeout: 0, CheckRedirect: noFollow}
+	client := &http.Client{Timeout: 0, Transport: baseClient.Transport, CheckRedirect: noFollow}
 
 	handler := func(e *core.RequestEvent) error {
 		// The path passes through UNCHANGED: /v1/iam/x → ${IAMEndpoint}/v1/iam/x.
@@ -131,7 +132,7 @@ func (p *plugin) registerIAMProxy(r *router.Router[*core.RequestEvent]) {
 		// SSE / streaming heuristic: use a long-lived client.
 		c := client
 		if !isLikelyStreaming(e.Request.URL.Path) {
-			c = &http.Client{Timeout: 30 * time.Second, CheckRedirect: noFollow}
+			c = &http.Client{Timeout: 30 * time.Second, Transport: baseClient.Transport, CheckRedirect: noFollow}
 		}
 		resp, err := c.Do(req)
 		if err != nil {

@@ -34,6 +34,7 @@ import (
 	"lux.network/keys"
 	"lux.network/kms/pkg/envelope"
 	"lux.network/kms/pkg/zapclient"
+	"zap-proto.io/go/transport"
 )
 
 const (
@@ -161,6 +162,8 @@ func NewKMSClient(endpoint, clientID, clientSecret string) (*KMSClient, error) {
 				"kms: %q is the HTTP door and it authenticates an IAM application — "+
 					"set IAM_CLIENT_ID and IAM_CLIENT_SECRET", endpoint)
 		}
+	case strings.HasPrefix(low, "zap+tls://"):
+		return nil, fmt.Errorf("kms: non-pure-PQ endpoint %q refused: %w", endpoint, transport.ErrPurePQRequired)
 	case strings.HasPrefix(low, zapPurePQScheme):
 		c.addr = strings.TrimSuffix(ep[len(zapPurePQScheme):], "/")
 	case strings.HasPrefix(low, zapPQScheme):

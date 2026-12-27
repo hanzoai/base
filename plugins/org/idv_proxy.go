@@ -23,6 +23,7 @@ import (
 	"hanzo.ai/base/apis"
 	"hanzo.ai/base/core"
 	"hanzo.ai/base/tools/router"
+	"hanzo.ai/base/tools/zappq"
 )
 
 // IDVEndpoint returns the configured upstream IDV service URL, or
@@ -64,8 +65,16 @@ func (p *plugin) handleIDVStatus(e *core.RequestEvent) error {
 	ctx, cancel := context.WithTimeout(e.Request.Context(), 4*time.Second)
 	defer cancel()
 
-	req, _ := http.NewRequestWithContext(ctx, "GET", endpoint+"/v1/idv/status", nil)
-	resp, err := http.DefaultClient.Do(req)
+	resolvedBase, hc, _, _, err := zappq.ResolveHTTP(endpoint, 4*time.Second, "IDV", true)
+	if err != nil {
+		return e.JSON(http.StatusOK, idvStatusResp{
+			Enabled:  true,
+			Endpoint: endpoint,
+			Label:    "unreachable",
+		})
+	}
+	req, _ := http.NewRequestWithContext(ctx, "GET", resolvedBase+"/v1/idv/status", nil)
+	resp, err := hc.Do(req)
 	if err != nil {
 		// IDV unreachable — surface "enabled but degraded" rather
 		// than masking. SPAs can show a friendly error.
@@ -109,11 +118,16 @@ func (p *plugin) handleIDVProxy(e *core.RequestEvent) error {
 		return e.Error(http.StatusBadRequest, "The path leaves the "+idvMount+" mount.", nil)
 	}
 
+	resolvedBase, hc, _, _, err := zappq.ResolveHTTP(endpoint, 30*time.Second, "IDV", true)
+	if err != nil {
+		return e.Error(http.StatusBadGateway, "upstream IDV misconfigured: "+err.Error(), nil)
+	}
+
 	upstreamPath := e.Request.URL.Path
 	if upstreamPath == "" {
 		upstreamPath = "/v1/idv/"
 	}
-	upstreamURL := endpoint + upstreamPath
+	upstreamURL := resolvedBase + upstreamPath
 	// The query the credential was judged on, the same boundary the IAM proxy
 	// states: a `key` this side did not read is a `key` that does not travel.
 	if q := apis.Query(e.Request); q != "" {
@@ -132,7 +146,7 @@ func (p *plugin) handleIDVProxy(e *core.RequestEvent) error {
 		}
 	}
 
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := hc.Do(req)
 	if err != nil {
 		return e.Error(http.StatusBadGateway, "upstream IDV unreachable: "+err.Error(), nil)
 	}
