@@ -1,13 +1,36 @@
 <p align="center"><img src=".github/hero.svg" alt="Base" width="880"></p>
 
-# Base
+# Hanzo Base
 
 [![Open in Hanzo](https://hanzo.app/badges/open-in-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/hanzoai/base&ref=main&action=open) [![Edit with Hanzo](https://hanzo.app/badges/edit-with-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/hanzoai/base&ref=main&action=edit) [![Deploy with Hanzo](https://hanzo.app/badges/deploy-with-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/hanzoai/base&ref=main&action=deploy)
+
+**[Website](https://hanzo.ai/base)** · **[Documentation](https://docs.hanzo.ai/docs/base)** · **[Hanzo Platform](https://platform.hanzo.ai)**
 
 Base is a backend in one Go binary: collections of records behind a REST API at
 `/v1`, with realtime updates, files, per-collection access rules and JavaScript
 hooks, stored in SQLite. Identity comes from Hanzo IAM, and with IAM on, each
 org's data lives in a database file of its own.
+
+## Pure-PQ ZAP & `.zt` Fabric
+
+Hanzo Base speaks native zero-copy binary ZAP alongside `/v1` HTTP and enforces
+fail-closed post-quantum transport security across all internal service hops:
+
+- **Native ZAP listener (`zap+pq://`, `zap+unix://`, `zap+vsock://`)**: Opens
+  on port `9999` (`--zap`, `ZAP_ADDR`, `ZAP_PORT`) or a host Unix domain socket
+  (`zap+unix:///run/hanzo-base/base.sock`) and microVM `zap+vsock://` channel,
+  routing through the exact same `/v1` handlers, access rules, and Hanzo IAM
+  middleware.
+- **Fail-closed Pure-PQ mTLS 1.3 (`MLKEM1024` + `ML-DSA-65`)**: `tools/zappq`
+  enforces Pure-PQ mTLS 1.3 (`MLKEM1024` key exchange + FIPS 204 `ML-DSA-65`
+  identities) anchored to the native Hanzo Root CA (`/etc/hanzo/pki/ca.crt`)
+  for all `zap+pq://` dials (S3 storage, KMS secrets, Tasks, and IAM JWKS).
+  Classical `zap+tls://` and unauthenticated fallbacks are refused fail-closed,
+  and JWT verification natively validates FIPS 204 `ML-DSA-65` signatures.
+- **`.zt` internal service identity (`base.zt`, `iam.zt`, `s3.zt`, `kms.zt`)**:
+  Internal service dependencies and Quasar replication (`BASE_NETWORK=quasar`)
+  address peers by dark `.zt` identities over the Hanzo ZT mesh rather than
+  plaintext cluster DNS.
 
 ## Run it
 
@@ -144,8 +167,18 @@ API.
   `/v1` itself.
 - Dart: [hanzo-dart/base](https://github.com/hanzo-dart/base).
 
+## Documentation & Platform
+
+- **Product**: [hanzo.ai/base](https://hanzo.ai/base)
+- **Docs**: [docs.hanzo.ai/docs/base](https://docs.hanzo.ai/docs/base)
+- **Console**: [platform.hanzo.ai](https://platform.hanzo.ai)
+
 ## Contributing and security
 
 [CONTRIBUTING.md](CONTRIBUTING.md) covers building and testing. Report
 vulnerabilities as [SECURITY.md](SECURITY.md) describes. Base is MIT licensed;
 see [LICENSE.md](LICENSE.md).
+
+---
+
+Hanzo AI, Inc. · San Francisco, CA · https://hanzo.ai
