@@ -1,77 +1,102 @@
 package org
 
 import (
+	"bufio"
 	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"math/big"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/valyala/fasthttp"
 	"zap-proto.io/go/transport"
-	zaphttp "zap-proto.io/http"
-	"zap-proto.io/zip"
 )
 
-// serveIAM stands up a zip app on a unix socket with no scheme, which is ZAP —
-// the same wire Hanzo IAM's own `serve --zap` listens on. It answers the two
-// routes IAMClient reads, and records the Authorization header it saw so a test
-// can prove the credential crossed the wire rather than merely that bytes did.
+// serveIAM stands up a Pure Native Binary ZAP (0x82/0x83) listener on a unix
+// socket. It answers the two routes IAMClient reads, and records the
+// Authorization header it saw so a test can prove the credential crossed the
+// wire cleanly.
 func serveIAM(t *testing.T) (addr string, seen *string) {
 	t.Helper()
 
 	var got string
-	app := zip.New(zip.Config{AppName: "iam-fake", DisableStartupMessage: true})
-	app.Raw(http.MethodGet, "/v1/iam/oauth/userinfo", func(c *zip.Ctx) error {
-		got = c.Header("Authorization")
-		return c.JSON(200, map[string]any{
-			"id":     "u-1",
-			"email":  "alice@hanzo.ai",
-			"name":   "alice",
-			"orgIds": []string{"hanzo"},
-		})
-	})
-	app.Raw(http.MethodGet, "/v1/iam/keys/principal", func(c *zip.Ctx) error {
-		if c.Query("accessKey") != "sk-probe" {
-			return c.JSON(400, map[string]string{"status": "error", "msg": "the entity does not exist"})
-		}
-		return c.JSON(200, map[string]any{
-			"status": "ok",
-			"data": map[string]any{
-				"name": "svc", "email": "svc@hanzo.ai", "owner": "hanzo", "isAdmin": false,
-			},
-		})
-	})
-
-	// A socket rather than a port: no allocation race, nothing left listening on
-	// a shared address if a test fails.
 	addr = filepath.Join(t.TempDir(), "iam.sock")
-	if _, err := zip.Serve(app, addr); err != nil {
-		t.Fatalf("serve: %v", err)
+	ln, err := net.Listen("unix", addr)
+	if err != nil {
+		t.Fatalf("listen unix: %v", err)
 	}
-	t.Cleanup(func() { _ = app.Shutdown() })
+	t.Cleanup(func() { _ = ln.Close() })
 
-	// Serve returns once the listeners are STARTING; the socket appears a moment
-	// later. Wait for the address to exist rather than race it.
-	deadline := time.Now().Add(5 * time.Second)
-	for {
-		if _, err := os.Stat(addr); err == nil {
-			break
+	go func() {
+		for {
+			conn, aerr := ln.Accept()
+			if aerr != nil {
+				return
+			}
+			go func(c net.Conn) {
+				defer c.Close()
+				br := bufio.NewReader(c)
+				raw, rerr := readIAMZAPFrame(br)
+				if rerr != nil {
+					return
+				}
+				opID, hdrs, _, derr := decodeIAMNativeOpRequest(raw)
+				if derr != nil {
+					return
+				}
+				_, target, _ := strings.Cut(opID, " ")
+				u, _ := url.ParseRequestURI(target)
+				var authHdr string
+				for _, kv := range hdrs {
+					if strings.EqualFold(kv.Key, "Authorization") {
+						authHdr = kv.Value
+						break
+					}
+				}
+				var status uint32 = http.StatusNotFound
+				var body []byte
+				switch u.Path {
+				case "/v1/iam/oauth/userinfo":
+					got = authHdr
+					status = http.StatusOK
+					body, _ = json.Marshal(map[string]any{
+						"id":     "u-1",
+						"email":  "alice@hanzo.ai",
+						"name":   "alice",
+						"orgIds": []string{"hanzo"},
+					})
+				case "/v1/iam/keys/principal":
+					if u.Query().Get("accessKey") != "sk-probe" {
+						status = http.StatusBadRequest
+						body, _ = json.Marshal(map[string]string{"status": "error", "msg": "the entity does not exist"})
+					} else {
+						status = http.StatusOK
+						body, _ = json.Marshal(map[string]any{
+							"status": "ok",
+							"data": map[string]any{
+								"name": "svc", "email": "svc@hanzo.ai", "owner": "hanzo", "isAdmin": false,
+							},
+						})
+					}
+				}
+				respFrame := encodeIAMNativeOpResponse(status, []iamZAPHeaderPair{
+					{Key: "Content-Type", Value: "application/json"},
+				}, body)
+				_ = writeIAMZAPFrame(c, respFrame)
+			}(conn)
 		}
-		if time.Now().After(deadline) {
-			t.Fatalf("zap listener never bound %s", addr)
-		}
-		time.Sleep(2 * time.Millisecond)
-	}
+	}()
 
 	return addr, &got
 }
@@ -104,7 +129,7 @@ func TestIAMClientOverZAP(t *testing.T) {
 }
 
 // The endpoint's scheme is the only thing that selects the wire, and an http
-// endpoint keeps net/http exactly as before.
+// endpoint keeps net/http exactly as before. Legacy zap-http:// fails closed.
 func TestResolveIAMSelectsWireByScheme(t *testing.T) {
 	for _, tc := range []struct {
 		endpoint string
@@ -119,6 +144,7 @@ func TestResolveIAMSelectsWireByScheme(t *testing.T) {
 		{"zap://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, false},
 		{"zap+pq://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, true},
 		{"zap+purepq://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, true},
+		{"zap+native+pq://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, true},
 		{"/run/hanzo/iam.sock", "http://iam", true, false},
 	} {
 		url, client := resolveIAM(tc.endpoint, 0)
@@ -132,6 +158,11 @@ func TestResolveIAMSelectsWireByScheme(t *testing.T) {
 		if isZAP && zt.purePQ != tc.wantPQ {
 			t.Errorf("%q -> purePQ %v, want %v", tc.endpoint, zt.purePQ, tc.wantPQ)
 		}
+	}
+
+	_, forbiddenClient := resolveIAM("zap-http://iam.hanzo.svc:9653", 0)
+	if _, err := forbiddenClient.Get("http://forbidden/v1/iam/oauth/userinfo"); !errors.Is(err, ErrZapHTTPForbidden) {
+		t.Fatalf("zap-http:// err = %v, want ErrZapHTTPForbidden", err)
 	}
 }
 
@@ -195,15 +226,34 @@ func TestIAMClientOverPurePQZAP(t *testing.T) {
 		Certificates: []tls.Certificate{srvPair},
 		ClientCAs:    pool,
 		ClientAuth:   tls.RequireAndVerifyClientCert,
+		NextProtos:   nil,
 	})
 	pqLn := tls.NewListener(rawLn, srvTLS)
-	srv := &zaphttp.Server{Handler: func(ctx *fasthttp.RequestCtx) {
-		ctx.SetStatusCode(200)
-		ctx.SetContentType("application/json")
-		_, _ = ctx.WriteString(`{"id":"u-pq","email":"pq@hanzo.ai","name":"pq","orgIds":["hanzo"]}`)
-	}}
-	go func() { _ = srv.Serve(pqLn) }()
 	t.Cleanup(func() { _ = pqLn.Close() })
+
+	go func() {
+		for {
+			conn, aerr := pqLn.Accept()
+			if aerr != nil {
+				return
+			}
+			go func(c net.Conn) {
+				defer c.Close()
+				br := bufio.NewReader(c)
+				raw, rerr := readIAMZAPFrame(br)
+				if rerr != nil {
+					return
+				}
+				if _, _, _, derr := decodeIAMNativeOpRequest(raw); derr != nil {
+					return
+				}
+				respFrame := encodeIAMNativeOpResponse(http.StatusOK, []iamZAPHeaderPair{
+					{Key: "Content-Type", Value: "application/json"},
+				}, []byte(`{"id":"u-pq","email":"pq@hanzo.ai","name":"pq","orgIds":["hanzo"]}`))
+				_ = writeIAMZAPFrame(c, respFrame)
+			}(conn)
+		}
+	}()
 
 	t.Setenv("IAM_ZAP_TLS_CERT", certFile)
 	t.Setenv("IAM_ZAP_TLS_KEY", keyFile)
