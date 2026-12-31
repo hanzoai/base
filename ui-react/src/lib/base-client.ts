@@ -88,7 +88,7 @@ export class BaseClient {
     update: (id: string, data: Record<string, unknown>): Promise<CollectionModel> =>
       api.updateCollection(id, data),
     delete: (id: string): Promise<void> => api.deleteCollection(id),
-    import: (collections: CollectionModel[]): Promise<void> => api.importCollections(collections),
+    import: (collections: CollectionModel[], replace?: boolean): Promise<void> => api.importCollections(collections, replace),
     // Mints fresh signing secrets for the collection's tokens. Carries no
     // value — a secret is the server's to choose.
     rotate: (id: string): Promise<CollectionModel> =>

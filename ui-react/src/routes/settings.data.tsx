@@ -150,6 +150,7 @@ function DataSettings() {
     const [importJson, setImportJson] = useState('');
     const [importParsed, setImportParsed] = useState<CollectionRecord[]>([]);
     const [importError, setImportError] = useState('');
+    const [replace, setReplace] = useState(false);
 
     const collections = useQuery({
         queryKey: ['collections'],
@@ -244,7 +245,7 @@ function DataSettings() {
 
     const importMutation = useMutation({
         mutationFn: async () => {
-            await base.collections.import(importParsed);
+            await base.collections.import(importParsed, replace);
         },
         onSuccess: () => {
             setImportJson('');
@@ -348,6 +349,11 @@ function DataSettings() {
                         </ul>
                     </div>
                 ) }
+
+                <label className="field field--inline">
+                    <input type="checkbox" checked={ replace } onChange={ (e) => setReplace(e.target.checked) } />
+                    <span className="field__label">Replace existing collections and their rules</span>
+                </label>
 
                 <div className="row">
                     <button

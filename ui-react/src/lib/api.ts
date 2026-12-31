@@ -271,10 +271,12 @@ export async function deleteCollection(id: string): Promise<void> {
   return request<void>(`/v1/collections/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
-export async function importCollections(collections: CollectionModel[]): Promise<void> {
+// Without replace the server only adds collections; one that exists and would
+// change refuses the whole import.
+export async function importCollections(collections: CollectionModel[], replace = false): Promise<void> {
   return request<void>('/v1/collections/import', {
     method: 'PUT',
-    body: JSON.stringify({ collections }),
+    body: JSON.stringify({ collections, replace }),
   })
 }
 
