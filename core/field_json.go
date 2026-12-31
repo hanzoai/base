@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"encoding/json/jsontext"
 	"slices"
 	"strconv"
 	"strings"
@@ -169,6 +170,12 @@ func (f *JSONField) ValidateValue(ctx context.Context, app App, record *Record) 
 
 	if is.JSON.Validate(raw) != nil {
 		return validation.NewError("validation_invalid_json", "Must be a valid json value")
+	}
+
+	// A name said twice in one object has two readings: a rule takes the first
+	// and a client the last, so what was allowed is not what is read.
+	if len(raw) > 0 && !jsontext.Value(raw).IsValid(jsontext.AllowInvalidUTF8(true)) {
+		return validation.NewError("validation_json_duplicate_name", "An object must not name a field twice")
 	}
 
 	rawStr := strings.TrimSpace(raw.String())
