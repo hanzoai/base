@@ -84,6 +84,9 @@ func (s3 *S3) URL(path string) string {
 	} else if after, ok := strings.CutPrefix(endpoint, "http://"); ok {
 		endpoint = after
 		scheme = "http"
+	} else if after, ok := strings.CutPrefix(endpoint, zappq.SchemeNativePQ); ok {
+		endpoint = after
+		scheme = "http"
 	} else if after, ok := strings.CutPrefix(endpoint, zappq.SchemePurePQ); ok {
 		endpoint = after
 		scheme = "http"
