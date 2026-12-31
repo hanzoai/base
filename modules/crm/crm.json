@@ -7,11 +7,18 @@
     "icon": "IconBuildingSkyscraper",
     "description": "The organizations the org sells to, partners with or hires from.",
     "history": true,
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "@request.auth.id != \"\"",
-    "deleteRule": "@request.auth.id != \"\"",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "updateRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "deleteRule": "@request.auth.admin = true",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\""],
+      "viewRule": ["@request.auth.id != \"\""],
+      "createRule": ["@request.auth.id != \"\""],
+      "updateRule": ["@request.auth.id != \"\""],
+      "deleteRule": ["@request.auth.id != \"\""]
+    },
     "fields": [
       {
         "name": "name",
@@ -205,11 +212,18 @@
     "icon": "IconUser",
     "description": "The people the org knows: leads, contacts and customers.",
     "history": true,
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "@request.auth.id != \"\"",
-    "deleteRule": "@request.auth.id != \"\"",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "updateRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "deleteRule": "@request.auth.admin = true",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\""],
+      "viewRule": ["@request.auth.id != \"\""],
+      "createRule": ["@request.auth.id != \"\""],
+      "updateRule": ["@request.auth.id != \"\""],
+      "deleteRule": ["@request.auth.id != \"\""]
+    },
     "fields": [
       {
         "name": "name",
@@ -540,11 +554,18 @@
     "icon": "IconTargetArrow",
     "description": "Deals in a pipeline: sales, or fundraising.",
     "history": true,
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "@request.auth.id != \"\"",
-    "deleteRule": "@request.auth.id != \"\"",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "updateRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "deleteRule": "@request.auth.admin = true",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\""],
+      "viewRule": ["@request.auth.id != \"\""],
+      "createRule": ["@request.auth.id != \"\""],
+      "updateRule": ["@request.auth.id != \"\""],
+      "deleteRule": ["@request.auth.id != \"\""]
+    },
     "fields": [
       {
         "name": "name",
@@ -794,11 +815,18 @@
     "icon": "IconId",
     "description": "People applying to the org's openings. Never an audience.",
     "history": true,
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "@request.auth.id != \"\"",
-    "deleteRule": "@request.auth.id != \"\"",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "updateRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "deleteRule": "@request.auth.admin = true",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\""],
+      "viewRule": ["@request.auth.id != \"\""],
+      "createRule": ["@request.auth.id != \"\""],
+      "updateRule": ["@request.auth.id != \"\""],
+      "deleteRule": ["@request.auth.id != \"\""]
+    },
     "fields": [
       {
         "name": "name",
@@ -1049,11 +1077,18 @@
     "icon": "IconFileDescription",
     "description": "A programme intake, promoted into a company and a person once accepted.",
     "history": true,
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "@request.auth.id != \"\"",
-    "deleteRule": "@request.auth.id != \"\"",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "updateRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "deleteRule": "@request.auth.admin = true",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\""],
+      "viewRule": ["@request.auth.id != \"\""],
+      "createRule": ["@request.auth.id != \"\""],
+      "updateRule": ["@request.auth.id != \"\""],
+      "deleteRule": ["@request.auth.id != \"\""]
+    },
     "fields": [
       {
         "name": "company",
@@ -1238,11 +1273,18 @@
     "plural": "Segments",
     "icon": "IconFilter",
     "description": "A saved filter over one collection, evaluated whenever it is read.",
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "created_by.id = @request.auth.id || @request.auth.admin = true",
-    "deleteRule": "created_by.id = @request.auth.id || @request.auth.admin = true",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "updateRule": "@request.auth.admin = true || ((@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && created_by.id = @request.auth.id)",
+    "deleteRule": "@request.auth.admin = true || ((@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && created_by.id = @request.auth.id)",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\""],
+      "viewRule": ["@request.auth.id != \"\""],
+      "createRule": ["@request.auth.id != \"\""],
+      "updateRule": ["created_by.id = @request.auth.id || @request.auth.admin = true"],
+      "deleteRule": ["created_by.id = @request.auth.id || @request.auth.admin = true"]
+    },
     "fields": [
       {
         "name": "name",
@@ -1323,11 +1365,18 @@
     "plural": "Lists",
     "icon": "IconList",
     "description": "A hand-picked set of people or companies, kept for a purpose.",
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "@request.auth.id != \"\"",
-    "deleteRule": "created_by.id = @request.auth.id || @request.auth.admin = true",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "updateRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "deleteRule": "@request.auth.admin = true || ((@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && created_by.id = @request.auth.id)",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\""],
+      "viewRule": ["@request.auth.id != \"\""],
+      "createRule": ["@request.auth.id != \"\""],
+      "updateRule": ["@request.auth.id != \"\""],
+      "deleteRule": ["created_by.id = @request.auth.id || @request.auth.admin = true"]
+    },
     "fields": [
       {
         "name": "name",
@@ -1432,11 +1481,17 @@
     "plural": "List members",
     "icon": "IconUsersGroup",
     "description": "One person on one list, once.",
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
     "updateRule": null,
-    "deleteRule": "created_by.id = @request.auth.id || @request.auth.admin = true",
+    "deleteRule": "@request.auth.admin = true || ((@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && created_by.id = @request.auth.id)",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\""],
+      "viewRule": ["@request.auth.id != \"\""],
+      "createRule": ["@request.auth.id != \"\""],
+      "deleteRule": ["created_by.id = @request.auth.id || @request.auth.admin = true"]
+    },
     "fields": [
       {
         "name": "list",
@@ -1571,11 +1626,17 @@
     "plural": "Activities",
     "icon": "IconTimelineEvent",
     "description": "The timeline: one row per message, meeting, form or order, written once per source.",
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "@request.auth.id != \"\"",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && (data.actor = null || data.actor = \"\" || data.actor = @request.auth.email || data.actor = @request.auth.id)",
+    "updateRule": "(@request.auth.admin = true || ((@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && created_by.id = @request.auth.id)) && @request.body.data:isset = false",
     "deleteRule": "@request.auth.admin = true",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\""],
+      "viewRule": ["@request.auth.id != \"\""],
+      "createRule": ["@request.auth.id != \"\""],
+      "updateRule": ["@request.auth.id != \"\""]
+    },
     "fields": [
       {
         "name": "kind",
@@ -1885,11 +1946,18 @@
     "icon": "IconNotes",
     "description": "Notes on records.",
     "history": true,
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "@request.auth.id != \"\"",
-    "deleteRule": "@request.auth.id != \"\"",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "updateRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "deleteRule": "@request.auth.admin = true || ((@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && created_by.id = @request.auth.id)",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\""],
+      "viewRule": ["@request.auth.id != \"\""],
+      "createRule": ["@request.auth.id != \"\""],
+      "updateRule": ["@request.auth.id != \"\""],
+      "deleteRule": ["@request.auth.id != \"\""]
+    },
     "fields": [
       {
         "name": "title",
@@ -1991,11 +2059,18 @@
     "icon": "IconCheckbox",
     "description": "Work to do, on records, assigned to someone.",
     "history": true,
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "@request.auth.id != \"\"",
-    "deleteRule": "@request.auth.id != \"\"",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "updateRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "deleteRule": "@request.auth.admin = true || ((@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && created_by.id = @request.auth.id)",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\""],
+      "viewRule": ["@request.auth.id != \"\""],
+      "createRule": ["@request.auth.id != \"\""],
+      "updateRule": ["@request.auth.id != \"\""],
+      "deleteRule": ["@request.auth.id != \"\""]
+    },
     "fields": [
       {
         "name": "title",
@@ -2148,11 +2223,18 @@
     "plural": "Attachments",
     "icon": "IconPaperclip",
     "description": "Files on records.",
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "@request.auth.id != \"\"",
-    "deleteRule": "@request.auth.id != \"\"",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "updateRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "deleteRule": "@request.auth.admin = true || ((@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && created_by.id = @request.auth.id)",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\""],
+      "viewRule": ["@request.auth.id != \"\""],
+      "createRule": ["@request.auth.id != \"\""],
+      "updateRule": ["@request.auth.id != \"\""],
+      "deleteRule": ["@request.auth.id != \"\""]
+    },
     "fields": [
       {
         "name": "name",
@@ -2343,24 +2425,17 @@
     "plural": "Views",
     "icon": "IconLayoutKanban",
     "description": "Saved views of a collection: the org's, which every member sees, and a person's own, which only they see. Which view a person opens first is their IAM preference.",
-    "listRule": "@request.auth.id != \"\" && (visibility != \"private\" || created_by.id = @request.auth.id)",
-    "viewRule": "@request.auth.id != \"\" && (visibility != \"private\" || created_by.id = @request.auth.id)",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "created_by.id = @request.auth.id || (visibility != \"private\" && @request.auth.admin = true)",
-    "deleteRule": "created_by.id = @request.auth.id || (visibility != \"private\" && @request.auth.admin = true)",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && (visibility != \"private\" || created_by.id = @request.auth.id)",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && (visibility != \"private\" || created_by.id = @request.auth.id)",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "updateRule": "((@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && created_by.id = @request.auth.id) || (visibility != \"private\" && @request.auth.admin = true)",
+    "deleteRule": "((@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && created_by.id = @request.auth.id) || (visibility != \"private\" && @request.auth.admin = true)",
     "replaces": {
-      "listRule": [
-        "@request.auth.id != \"\""
-      ],
-      "viewRule": [
-        "@request.auth.id != \"\""
-      ],
-      "updateRule": [
-        "created_by.id = @request.auth.id || @request.auth.admin = true"
-      ],
-      "deleteRule": [
-        "created_by.id = @request.auth.id || @request.auth.admin = true"
-      ]
+      "listRule": ["@request.auth.id != \"\"", "@request.auth.id != \"\" && (visibility != \"private\" || created_by.id = @request.auth.id)"],
+      "viewRule": ["@request.auth.id != \"\"", "@request.auth.id != \"\" && (visibility != \"private\" || created_by.id = @request.auth.id)"],
+      "updateRule": ["created_by.id = @request.auth.id || @request.auth.admin = true", "created_by.id = @request.auth.id || (visibility != \"private\" && @request.auth.admin = true)"],
+      "deleteRule": ["created_by.id = @request.auth.id || @request.auth.admin = true", "created_by.id = @request.auth.id || (visibility != \"private\" && @request.auth.admin = true)"],
+      "createRule": ["@request.auth.id != \"\""]
     },
     "fields": [
       {
@@ -2631,11 +2706,18 @@
     "plural": "Workflows",
     "icon": "IconSettingsAutomation",
     "description": "Record-triggered automations that run steps when CRM records change.",
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "created_by.id = @request.auth.id || @request.auth.admin = true",
-    "deleteRule": "created_by.id = @request.auth.id || @request.auth.admin = true",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\")",
+    "createRule": "@request.auth.admin = true",
+    "updateRule": "@request.auth.admin = true",
+    "deleteRule": "@request.auth.admin = true",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\""],
+      "viewRule": ["@request.auth.id != \"\""],
+      "createRule": ["@request.auth.id != \"\""],
+      "updateRule": ["created_by.id = @request.auth.id || @request.auth.admin = true"],
+      "deleteRule": ["created_by.id = @request.auth.id || @request.auth.admin = true"]
+    },
     "fields": [
       {
         "name": "name",
@@ -2855,11 +2937,18 @@
     "plural": "Favorites",
     "icon": "IconStar",
     "description": "Records and views pinned by a person for quick access.",
-    "listRule": "@request.auth.id != \"\" && (user = @request.auth.id || (user = \"\" && created_by.id = @request.auth.id))",
-    "viewRule": "@request.auth.id != \"\" && (user = @request.auth.id || (user = \"\" && created_by.id = @request.auth.id))",
-    "createRule": "@request.auth.id != \"\" && (user = \"\" || user = @request.auth.id)",
-    "updateRule": "user = @request.auth.id || (user = \"\" && created_by.id = @request.auth.id)",
-    "deleteRule": "user = @request.auth.id || (user = \"\" && created_by.id = @request.auth.id)",
+    "listRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && (user = @request.auth.id || (user = \"\" && created_by.id = @request.auth.id))",
+    "viewRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && (user = @request.auth.id || (user = \"\" && created_by.id = @request.auth.id))",
+    "createRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && (user = \"\" || user = @request.auth.id)",
+    "updateRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && (user = @request.auth.id || (user = \"\" && created_by.id = @request.auth.id))",
+    "deleteRule": "(@request.auth.role = \"owner\" || @request.auth.role = \"admin\" || @request.auth.role = \"member\") && (user = @request.auth.id || (user = \"\" && created_by.id = @request.auth.id))",
+    "replaces": {
+      "listRule": ["@request.auth.id != \"\" && (user = @request.auth.id || (user = \"\" && created_by.id = @request.auth.id))"],
+      "viewRule": ["@request.auth.id != \"\" && (user = @request.auth.id || (user = \"\" && created_by.id = @request.auth.id))"],
+      "createRule": ["@request.auth.id != \"\" && (user = \"\" || user = @request.auth.id)"],
+      "updateRule": ["user = @request.auth.id || (user = \"\" && created_by.id = @request.auth.id)"],
+      "deleteRule": ["user = @request.auth.id || (user = \"\" && created_by.id = @request.auth.id)"]
+    },
     "fields": [
       {
         "name": "user",

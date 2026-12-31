@@ -209,6 +209,11 @@ the body says `replace: true`, which is logged with who and what.
 `deleteMissing` needs `replace`. The Go `ImportCollections` (migrations) is
 unchanged.
 
+**CRM rules are roles.** `modules/crm` admits `@request.auth.role` owner, admin
+or member and nobody else; erasing contact records and activities and managing
+workflows take `@request.auth.admin`. An installed CRM takes new rules only when
+the module is installed again (`replaces`). JSON fields refuse a name said twice.
+
 **Grow never drops.** `core.GrowCollections` creates what is missing and adds
 fields, select values and indexes by name, keeping every field, rule, option and
 index an org changed; it is how modules and a host's imports reach a Base. A

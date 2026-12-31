@@ -25,10 +25,13 @@
 // IAM preference, and the only part of a view kept there.
 //
 // Every collection records who created and last updated a row, and the
-// pipeline, hiring, notes and tasks keep their history. Members of the org read
-// and write; a list, a segment, a workflow or an org view is deleted by whoever
-// made it or by an org admin, a favorite only by its owner, and an activity
-// only by an org admin.
+// pipeline, hiring, notes and tasks keep their history. The rules are the org's
+// roles, and nothing is open without one. Members of the org read and write
+// records. Only an owner or admin erases a company, a person, an opportunity, a
+// candidate, an application or an activity, and makes or changes a workflow. A
+// note, task, attachment, list, segment or org view is removed by whoever made
+// it or by an admin, a favorite only by its owner. An activity's data is fixed
+// once written, and an actor named in it is the caller.
 //
 // Blank-import the package to offer the module; install it with
 // POST /v1/modules/crm.
