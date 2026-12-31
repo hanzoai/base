@@ -358,3 +358,52 @@ func TestLoadTLSConfigRejectsClassicalP256Cert(t *testing.T) {
 		t.Fatalf("LoadTLSConfig(P-256): err=%v, want ErrPurePQRequired", err)
 	}
 }
+
+func TestParseAddrDefaultPort(t *testing.T) {
+	if DefaultPort != "9999" {
+		t.Fatalf("DefaultPort = %q, want 9999", DefaultPort)
+	}
+
+	cases := []struct {
+		raw        string
+		strictPQ   bool
+		wantAddr   string
+		wantSuffix string
+		wantPQ     bool
+	}{
+		{"zap://cloud.zt", false, "cloud.zt:9999", "", true},
+		{"zap://cloud.zt/v1/health", false, "cloud.zt:9999", "/v1/health", true},
+		{"zap+pq://cloud.zt", false, "cloud.zt:9999", "", true},
+		{"zap+purepq://cloud.zt", false, "cloud.zt:9999", "", true},
+		{"zap+native+pq://cloud.zt", false, "cloud.zt:9999", "", true},
+		{"zap://[::1]", false, "[::1]:9999", "", true},
+		{"zap://cloud.zt:9653", false, "cloud.zt:9653", "", true},
+		{"zap://cloud.zt:9653/v1/health", false, "cloud.zt:9653", "/v1/health", true},
+		{"zap+pq://cloud.zt:9653", false, "cloud.zt:9653", "", true},
+		{"zap://[::1]:9653", false, "[::1]:9653", "", true},
+		{"unix:///run/hanzo/base.sock", true, "/run/hanzo/base.sock", "", false},
+		{"/run/hanzo/base.sock", false, "/run/hanzo/base.sock", "", false},
+	}
+
+	for _, tc := range cases {
+		addr, suffix, pq, err := ParseAddr(tc.raw, tc.strictPQ)
+		if err != nil {
+			t.Fatalf("ParseAddr(%q): unexpected err: %v", tc.raw, err)
+		}
+		if addr != tc.wantAddr || suffix != tc.wantSuffix || pq != tc.wantPQ {
+			t.Errorf("ParseAddr(%q) = (%q, %q, pq=%v), want (%q, %q, pq=%v)",
+				tc.raw, addr, suffix, pq, tc.wantAddr, tc.wantSuffix, tc.wantPQ)
+		}
+	}
+
+	baseDefault, _, isZAP, pq, err := ResolveHTTP("zap://cloud.zt", time.Second, "TEST", false)
+	if err != nil || !isZAP || !pq || baseDefault != "http://cloud.zt:9999" {
+		t.Fatalf("ResolveHTTP(zap://cloud.zt) = (%q, zap=%v, pq=%v, err=%v), want http://cloud.zt:9999",
+			baseDefault, isZAP, pq, err)
+	}
+	baseExplicit, _, isZAP, pq, err := ResolveHTTP("zap://cloud.zt:9653", time.Second, "TEST", false)
+	if err != nil || !isZAP || !pq || baseExplicit != "http://cloud.zt:9653" {
+		t.Fatalf("ResolveHTTP(zap://cloud.zt:9653) = (%q, zap=%v, pq=%v, err=%v), want http://cloud.zt:9653",
+			baseExplicit, isZAP, pq, err)
+	}
+}

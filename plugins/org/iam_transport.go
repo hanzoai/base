@@ -43,9 +43,9 @@ var ErrZapHTTPForbidden = zappq.ErrZapHTTPForbidden
 //   - "zap-http://" / "zap+http://" / "zaphttp://"                -> refused fail-closed (ErrZapHTTPForbidden)
 //   - "zap+tls://"                                                -> refused fail-closed (transport.ErrPurePQRequired)
 //   - "zap://" (canonical) / "zap+pq://" / "zap+purepq://" /
-//     "zap+native+pq://"                                          -> Pure Native Binary ZAP (0x82/0x83/0x84) over fail-closed Pure-PQ mTLS 1.3 (ML-KEM-1024 + ML-DSA-65, NextProtos nil)
+//     "zap+native+pq://"                                          -> Pure Native Binary ZAP (0x82/0x83/0x84) over fail-closed Pure-PQ mTLS 1.3 (ML-KEM-1024 + ML-DSA-65, NextProtos nil; port-less authorities default to zappq.DefaultPort "9999")
 //   - "unix://" / local socket path                               -> Pure Native Binary ZAP over local loopback UDS IPC
-//   - bare host:port                                              -> Pure Native Binary ZAP (strict Pure-PQ TLS 1.3 on TCP)
+//   - bare host[:port]                                            -> Pure Native Binary ZAP (strict Pure-PQ TLS 1.3 on TCP; port-less defaults to zappq.DefaultPort "9999")
 func resolveIAM(endpoint string, timeout time.Duration) (baseURL string, client *http.Client) {
 	ep := strings.TrimSpace(endpoint)
 	if ep == "" {
@@ -83,6 +83,9 @@ func resolveIAM(endpoint string, timeout time.Duration) (baseURL string, client 
 	}
 
 	netw := networkOf(ep)
+	if netw == "tcp" {
+		ep = zappq.WithDefaultPort(ep)
+	}
 	zt := &zapTransport{
 		network: netw,
 		addr:    ep,

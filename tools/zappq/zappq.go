@@ -45,6 +45,11 @@ import (
 )
 
 const (
+	// DefaultPort is the canonical ZAP port assumed when a zap:// (or
+	// fleet-cutover alias) authority omits an explicit :port, just like
+	// https:// defaults to :443.
+	DefaultPort = "9999"
+
 	SchemeZAP      = "zap://"
 	SchemePQ       = "zap+pq://"
 	SchemePurePQ   = "zap+purepq://"
@@ -152,13 +157,39 @@ func NetworkOf(addr string) string {
 	return "tcp"
 }
 
+// WithDefaultPort appends DefaultPort ("9999") to a TCP authority that omits
+// an explicit :port (just like https:// defaults to :443). Explicit ports,
+// empty strings, and Unix socket paths are returned unchanged.
+func WithDefaultPort(addr string) string {
+	s := strings.TrimSpace(addr)
+	if s == "" || NetworkOf(s) == "unix" {
+		return s
+	}
+	if host, port, err := net.SplitHostPort(s); err == nil {
+		if port != "" {
+			return s
+		}
+		if host != "" {
+			return net.JoinHostPort(host, DefaultPort)
+		}
+		return s
+	}
+	// Strip brackets around a port-less IPv6 literal (e.g. "[::1]") so
+	// net.JoinHostPort does not double-bracket it.
+	if strings.HasPrefix(s, "[") && strings.HasSuffix(s, "]") {
+		s = s[1 : len(s)-1]
+	}
+	return net.JoinHostPort(s, DefaultPort)
+}
+
 // ParseAddr parses a ZAP endpoint (optionally carrying a path suffix) into the
 // dial authority, optional path suffix, and whether Pure-PQ mTLS 1.3 is required.
 //
 // "zap://" is the canonical primary Pure-PQ scheme and unconditionally sets
 // purePQ = true (fail-closed ML-KEM-1024 + FIPS 204 ML-DSA-65, NextProtos nil —
 // never plaintext). Fleet-cutover aliases "zap+pq://", "zap+purepq://", and
-// "zap+native+pq://" also set purePQ = true.
+// "zap+native+pq://" also set purePQ = true. TCP authorities without an
+// explicit :port default to DefaultPort ("9999"); explicit ports are preserved.
 // Only explicit local UDS ("unix://..." or a bare filesystem socket path) uses
 // local IPC without TLS.
 // Legacy ZAP-HTTP/1.0 schemes are always refused with ErrZapHTTPForbidden.
@@ -203,7 +234,7 @@ func ParseAddr(raw string, strictPQ bool) (addr, suffix string, purePQ bool, err
 		return s, "", purePQ, nil
 	}
 
-	// Split optional path/query suffix from authority (host:port/v1/...).
+	// Split optional path/query suffix from authority (host[:port]/v1/...).
 	if idx := strings.IndexByte(s, '/'); idx >= 0 {
 		suffix = strings.TrimRight(s[idx:], "/")
 		s = s[:idx]
@@ -212,6 +243,7 @@ func ParseAddr(raw string, strictPQ bool) (addr, suffix string, purePQ bool, err
 	if s == "" {
 		return "", "", purePQ, fmt.Errorf("zappq: missing host:port in %q", raw)
 	}
+	s = WithDefaultPort(s)
 	return s, suffix, purePQ, nil
 }
 

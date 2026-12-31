@@ -203,19 +203,25 @@ func TestResolveIAMSelectsWireByScheme(t *testing.T) {
 	for _, tc := range []struct {
 		endpoint string
 		wantURL  string
+		wantAddr string
 		wantZAP  bool
 		wantPQ   bool
 	}{
-		{"", "https://hanzo.id", false, false},
-		{"https://hanzo.id/", "https://hanzo.id", false, false},
-		{"http://iam.hanzo.svc:8000", "http://iam.hanzo.svc:8000", false, false},
-		{"iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, false},
-		{"zap://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, true},
-		{"zap+pq://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, true},
-		{"zap+purepq://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, true},
-		{"zap+native+pq://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, true},
-		{"unix:///run/hanzo/iam.sock", "http://iam", true, false},
-		{"/run/hanzo/iam.sock", "http://iam", true, false},
+		{"", "https://hanzo.id", "", false, false},
+		{"https://hanzo.id/", "https://hanzo.id", "", false, false},
+		{"http://iam.hanzo.svc:8000", "http://iam.hanzo.svc:8000", "", false, false},
+		{"iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", "iam.hanzo.svc:9653", true, false},
+		{"zap://cloud.zt", "http://cloud.zt:9999", "cloud.zt:9999", true, true},
+		{"zap+pq://cloud.zt", "http://cloud.zt:9999", "cloud.zt:9999", true, true},
+		{"zap+purepq://cloud.zt", "http://cloud.zt:9999", "cloud.zt:9999", true, true},
+		{"zap+native+pq://cloud.zt", "http://cloud.zt:9999", "cloud.zt:9999", true, true},
+		{"zap://cloud.zt:9653", "http://cloud.zt:9653", "cloud.zt:9653", true, true},
+		{"zap://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", "iam.hanzo.svc:9653", true, true},
+		{"zap+pq://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", "iam.hanzo.svc:9653", true, true},
+		{"zap+purepq://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", "iam.hanzo.svc:9653", true, true},
+		{"zap+native+pq://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", "iam.hanzo.svc:9653", true, true},
+		{"unix:///run/hanzo/iam.sock", "http://iam", "/run/hanzo/iam.sock", true, false},
+		{"/run/hanzo/iam.sock", "http://iam", "/run/hanzo/iam.sock", true, false},
 	} {
 		url, client := resolveIAM(tc.endpoint, 0)
 		if url != tc.wantURL {
@@ -224,6 +230,9 @@ func TestResolveIAMSelectsWireByScheme(t *testing.T) {
 		zt, isZAP := client.Transport.(*zapTransport)
 		if isZAP != tc.wantZAP {
 			t.Errorf("%q -> zap %v, want %v", tc.endpoint, isZAP, tc.wantZAP)
+		}
+		if isZAP && zt.addr != tc.wantAddr {
+			t.Errorf("%q -> addr %q, want %q", tc.endpoint, zt.addr, tc.wantAddr)
 		}
 		if isZAP && zt.purePQ != tc.wantPQ {
 			t.Errorf("%q -> purePQ %v, want %v", tc.endpoint, zt.purePQ, tc.wantPQ)
