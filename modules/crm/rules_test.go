@@ -21,11 +21,11 @@ import (
 // workspace is the CRM installed in acme's Base, asked over HTTP by people IAM
 // vouches for.
 type workspace struct {
-	t    *testing.T
-	app  *tests.TestApp
-	iam  *tests.IAM
-	mux  http.Handler
-	who  map[string]string
+	t   *testing.T
+	app *tests.TestApp
+	iam *tests.IAM
+	mux http.Handler
+	who map[string]string
 }
 
 func newWorkspace(t *testing.T, app *tests.TestApp) *workspace {
@@ -36,11 +36,11 @@ func newWorkspace(t *testing.T, app *tests.TestApp) *workspace {
 
 	w := &workspace{t: t, app: app, iam: iam, mux: tests.Router(t, app), who: map[string]string{"signed out": ""}}
 	for name, in := range map[string][2]string{
-		"owner":    {"acme", "owner"},
-		"admin":    {"acme", "admin"},
-		"member":   {"acme", "member"},
+		"owner":     {"acme", "owner"},
+		"admin":     {"acme", "admin"},
+		"member":    {"acme", "member"},
 		"colleague": {"acme", "member"},
-		"outsider": {"zoo", "owner"},
+		"outsider":  {"zoo", "owner"},
 	} {
 		w.who[name] = "Bearer " + iam.Token(t, jwt.MapClaims{"sub": in[0] + "/" + name, "email": name + "@" + in[0] + ".test", "name": name,
 			"orgs": []any{map[string]any{"org": in[0], "role": in[1]}}})
