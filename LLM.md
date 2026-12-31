@@ -201,6 +201,14 @@ aggregate reads columns directly, so for a caller who is not a superuser it
 refuses a hidden field and an auth collection's email (`core.EmailGated`, the
 rule the filter resolver applies by ANDing `emailVisibility`).
 
+**An import adds; replacing is said.** `PUT /v1/collections/import` creates the
+collections it names that are missing and leaves existing ones untouched. One
+that exists and would change (a rule, field, index or option;
+`core.CollectionChanges`) refuses the whole request with 409 and its name, unless
+the body says `replace: true`, which is logged with who and what.
+`deleteMissing` needs `replace`. The Go `ImportCollections` (migrations) is
+unchanged.
+
 **Grow never drops.** `core.GrowCollections` creates what is missing and adds
 fields, select values and indexes by name, keeping every field, rule, option and
 index an org changed; it is how modules and a host's imports reach a Base. A

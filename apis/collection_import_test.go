@@ -257,6 +257,7 @@ func TestCollectionsImport(t *testing.T) {
 			URL:    "/v1/collections/import",
 			Body: strings.NewReader(`{
 				"deleteMissing": true,
+				"replace": true,
 				"collections":[
 					{"name": "test123"},
 					{
@@ -329,6 +330,7 @@ func TestCollectionsImport(t *testing.T) {
 			URL:    "/v1/collections/import",
 			Body: strings.NewReader(`{
 				"deleteMissing": true,
+				"replace": true,
 				"collections":[
 					{"name": "test123"},
 					{
