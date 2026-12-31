@@ -29,14 +29,18 @@ func collectionsImport(e *core.RequestEvent) error {
 	// by omission: deleteMissing drops every collection the document leaves
 	// out, the ones that are not the org's to touch among them.
 	var names []string
+	current, after, err := importedCollections(e.App, form.Collections)
+	if err != nil {
+		return e.BadRequestError("An error occurred while loading the submitted data.", err)
+	}
+	removable := unmarked(current, after)
 	if !e.HasSuperuserAuth() {
 		if form.DeleteMissing {
 			return e.ForbiddenError("An org admin cannot import with deleteMissing.", nil)
 		}
 
-		current, after, err := importedCollections(e.App, form.Collections)
-		if err != nil {
-			return e.BadRequestError("An error occurred while loading the submitted data.", err)
+		if len(removable) > 0 {
+			return e.ForbiddenError(onlySuperuserUnmarks, nil)
 		}
 		if err := refuseUnmanageable(e, "import", append(current, after...)...); err != nil {
 			return err
@@ -64,6 +68,10 @@ func collectionsImport(e *core.RequestEvent) error {
 		if importErr == nil {
 			logOrgAdminSchemaChange(e.RequestEvent, "import", names...)
 			logReplaced(e.RequestEvent, replaced)
+
+			for _, name := range removable {
+				audit(e.RequestEvent, "base: append-only removed", "collection", name)
+			}
 
 			return execAfterSuccessTx(true, e.App, func() error {
 				return e.NoContent(http.StatusNoContent)

@@ -216,6 +216,13 @@ its Base is next opened (migration `1790000300`, rules only; one that cannot be
 applied locks the operation). Members still page through every record: the rules
 let a member read, and there is no separate export to close. JSON fields refuse a name said twice.
 
+**Truncate obeys the delete rule.** A locked rule refuses all but a superuser; a
+filter must admit every record. A collection marked `appendOnly` loses no
+record or field by any route, cascades included, until a superuser removes the
+mark (logged). The mark says nothing about updates: lock the update rule too.
+A locked delete rule alone does not stop an org admin, who may change the rule
+or drop the collection; `appendOnly` does.
+
 **Grow never drops.** `core.GrowCollections` creates what is missing and adds
 fields, select values and indexes by name, keeping every field, rule, option and
 index an org changed; it is how modules and a host's imports reach a Base. A

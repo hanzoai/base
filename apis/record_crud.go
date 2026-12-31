@@ -675,6 +675,9 @@ func recordDelete(responseWriteAfterTx bool, optFinalizer func(data any) error) 
 		if !requestInfo.HasSuperuserAuth() && collection.DeleteRule == nil {
 			return e.ForbiddenError("Only superusers can perform this action.", nil)
 		}
+		if collection.AppendOnly {
+			return e.ForbiddenError(core.ErrAppendOnly.Error(), nil)
+		}
 
 		ruleFunc := func(q *dbx.SelectQuery) error {
 			if !requestInfo.HasSuperuserAuth() && collection.DeleteRule != nil && *collection.DeleteRule != "" {

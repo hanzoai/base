@@ -14,6 +14,12 @@ type collectionBaseOptions struct {
 	// collection asks for it.
 	History bool `form:"history" json:"history,omitempty"`
 
+	// AppendOnly keeps every record: none is deleted, one by one, by cascade,
+	// by truncate or with the collection, and no field is dropped. The mark is
+	// the only way out, and over the API only a superuser removes it. It says
+	// nothing about updates, which the update rule decides.
+	AppendOnly bool `form:"appendOnly" json:"appendOnly,omitempty"`
+
 	// Visitors admits a visitor to the collection: a person IAM vouched for
 	// whose token acts in another org than the one whose Base this is. Off,
 	// which is every collection until one asks, a visitor is refused here as

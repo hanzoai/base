@@ -3,6 +3,7 @@ package apis
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 
 	"github.com/spf13/cast"
 	"hanzo.ai/base/core"
@@ -89,4 +90,30 @@ func importedCollections(app core.App, docs []map[string]any) (current, after []
 	}
 
 	return current, after, nil
+}
+
+// onlySuperuserUnmarks refuses an org admin who would make an append-only
+// collection removable.
+const onlySuperuserUnmarks = "Only a superuser removes append-only from a collection."
+
+// unmarked names the append-only collections that after would leave removable.
+func unmarked(current, after []*core.Collection) []string {
+	var names []string
+	for _, c := range current {
+		if c.AppendOnly && slices.ContainsFunc(after, func(a *core.Collection) bool { return a.Id == c.Id && !a.AppendOnly }) {
+			names = append(names, c.Name)
+		}
+	}
+	return names
+}
+
+// audit records who did what, a superuser or a member of the org alike.
+func audit(e *core.RequestEvent, message string, attrs ...any) {
+	org, _ := e.Get(RequestEventKeyOrg).(string)
+	sub, _ := e.Get(RequestEventKeySub).(string)
+	if sub == "" && e.Auth != nil {
+		sub = e.Auth.Id
+	}
+
+	e.App.Logger().Warn(message, append([]any{"org", org, "sub", sub, "superuser", e.HasSuperuserAuth()}, attrs...)...)
 }

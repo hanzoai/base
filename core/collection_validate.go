@@ -124,6 +124,7 @@ func (validator *collectionValidator) run() error {
 				validation.By(validator.ensureNoSystemFieldsChange),
 				validation.By(validator.ensureNoFieldsTypeChange),
 			),
+			validation.By(validator.ensureAppendOnlyKeepsFields),
 			validation.By(validator.checkFieldValidators),
 		),
 		validation.Field(
@@ -409,6 +410,27 @@ func (validator *collectionValidator) ensureNoSystemFieldsChange(value any) erro
 
 		if newField == nil || oldField.GetName() != newField.GetName() {
 			return validation.NewError("validation_system_field_change", "System fields cannot be deleted or renamed.")
+		}
+	}
+
+	return nil
+}
+
+// ensureAppendOnlyKeepsFields refuses to drop a field, and with it every value
+// it holds, from a collection that stays append-only.
+func (validator *collectionValidator) ensureAppendOnlyKeepsFields(value any) error {
+	fields, ok := value.(FieldsList)
+	if !ok {
+		return validators.ErrUnsupportedValueType
+	}
+
+	if validator.original.IsNew() || !validator.original.AppendOnly || !validator.new.AppendOnly {
+		return nil
+	}
+
+	for _, old := range validator.original.Fields {
+		if fields.GetById(old.GetId()) == nil {
+			return validation.NewError("validation_append_only_field", "An append-only collection keeps every field.")
 		}
 	}
 

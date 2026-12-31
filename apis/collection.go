@@ -2,6 +2,7 @@ package apis
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -154,6 +155,8 @@ func collectionUpdate(e *core.RequestEvent) error {
 		return err
 	}
 
+	appendOnly := collection.AppendOnly
+
 	if err := e.BindBody(collection); err != nil {
 		return e.BadRequestError("Failed to load the submitted data due to invalid formatting.", err)
 	}
@@ -172,6 +175,11 @@ func collectionUpdate(e *core.RequestEvent) error {
 			return err
 		}
 
+		unmarked := appendOnly && !e.Collection.AppendOnly
+		if unmarked && !e.HasSuperuserAuth() {
+			return e.ForbiddenError(onlySuperuserUnmarks, nil)
+		}
+
 		if err := e.App.Save(e.Collection); err != nil {
 			// validation failure
 			var validationErrors validation.Errors
@@ -184,6 +192,9 @@ func collectionUpdate(e *core.RequestEvent) error {
 		}
 
 		logOrgAdminSchemaChange(e.RequestEvent, "update", e.Collection.Name)
+		if unmarked {
+			audit(e.RequestEvent, "base: append-only removed", "collection", e.Collection.Name)
+		}
 
 		return execAfterSuccessTx(true, e.App, func() error {
 			return e.JSON(http.StatusOK, e.Collection)
@@ -230,6 +241,9 @@ func collectionDelete(e *core.RequestEvent) error {
 	if err := refuseUnmanageable(e, "delete", collection); err != nil {
 		return err
 	}
+	if collection.AppendOnly {
+		return e.ForbiddenError(core.ErrAppendOnly.Error(), nil)
+	}
 
 	event := new(core.CollectionRequestEvent)
 	event.RequestEvent = e
@@ -274,14 +288,69 @@ func collectionTruncate(e *core.RequestEvent) error {
 		return err
 	}
 
-	err = e.App.TruncateCollection(collection)
+	records, err := truncateAsAllowed(e, collection)
 	if err != nil {
+		var refusal *router.ApiError
+		if errors.As(err, &refusal) {
+			return refusal
+		}
 		return e.BadRequestError("Failed to truncate collection (most likely due to required cascade delete record references).", err)
 	}
 
-	logOrgAdminSchemaChange(e, "truncate", collection.Name)
+	audit(e, "base: collection truncated", "collection", collection.Name, "records", records)
 
 	return e.NoContent(http.StatusNoContent)
+}
+
+// truncateAsAllowed removes every record of collection, and reports how many,
+// only if the caller could delete each one: the collection is not append-only,
+// and for all but a superuser its delete rule is not locked and admits every
+// record. The count, the rule and the removal are one transaction.
+func truncateAsAllowed(e *core.RequestEvent, collection *core.Collection) (int64, error) {
+	if collection.AppendOnly {
+		return 0, e.ForbiddenError(core.ErrAppendOnly.Error(), nil)
+	}
+
+	superuser := e.HasSuperuserAuth()
+	if !superuser && collection.DeleteRule == nil {
+		return 0, e.ForbiddenError("The collection's delete rule is locked: its records are not yours to delete.", nil)
+	}
+
+	info, err := e.RequestInfo()
+	if err != nil {
+		return 0, err
+	}
+
+	var records int64
+	err = e.App.RunInTransaction(func(txApp core.App) error {
+		records, err = txApp.CountRecords(collection)
+		if err != nil {
+			return err
+		}
+
+		if !superuser && *collection.DeleteRule != "" {
+			resolver := core.NewRecordFieldResolver(txApp, collection, info, true)
+			expr, err := search.FilterData(*collection.DeleteRule).BuildExpr(resolver)
+			if err != nil {
+				return err
+			}
+			query := txApp.RecordQuery(collection).AndWhere(expr)
+			if err := resolver.UpdateQuery(query); err != nil {
+				return err
+			}
+			var allowed int64
+			if err := query.Select("COUNT(DISTINCT [[" + collection.Name + ".id]])").OrderBy().Row(&allowed); err != nil {
+				return err
+			}
+			if allowed != records {
+				return e.ForbiddenError(fmt.Sprintf("The delete rule refuses %d of %d records; nothing was removed.", records-allowed, records), nil)
+			}
+		}
+
+		return txApp.TruncateCollection(collection)
+	})
+
+	return records, err
 }
 
 func collectionScaffolds(e *core.RequestEvent) error {

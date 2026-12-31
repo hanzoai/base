@@ -451,6 +451,9 @@ func (app *BaseApp) registerRecordHooks() {
 					if e.Record.Collection().IsView() {
 						return errors.New("view records cannot be deleted")
 					}
+					if e.Record.Collection().AppendOnly {
+						return ErrAppendOnly
+					}
 
 					return e.Next()
 				},

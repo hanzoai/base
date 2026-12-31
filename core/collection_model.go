@@ -706,6 +706,9 @@ func onCollectionDeleteExecute(e *CollectionEvent) error {
 	if e.Collection.System {
 		return fmt.Errorf("[%s] system collections cannot be deleted", e.Collection.Name)
 	}
+	if e.Collection.AppendOnly {
+		return fmt.Errorf("[%s] %w", e.Collection.Name, ErrAppendOnly)
+	}
 
 	defer func() {
 		if err := e.App.ReloadCachedCollections(); err != nil {

@@ -69,7 +69,8 @@ func TestOrgAdminSchemaAuthority(t *testing.T) {
 		{"admin adds a field", http.MethodPatch, "/v1/collections/leads",
 			`{"fields":[{"name":"title","type":"text"},{"name":"stage","type":"select","values":["new","won"],"maxSelect":1}]}`, 200, `"name":"stage"`},
 		{"admin deletes its collection", http.MethodDelete, "/v1/collections/leads", "", 204, ""},
-		{"admin truncates its collection", http.MethodDelete, "/v1/collections/leads/truncate", "", 204, ""},
+		// its delete rule is locked, so its records are not the admin's to remove
+		{"admin cannot truncate a locked collection", http.MethodDelete, "/v1/collections/leads/truncate", "", 403, `locked`},
 		{"admin imports a new collection", http.MethodPut, "/v1/collections/import",
 			`{"collections":[{"name":"imported","type":"base","fields":[{"name":"title","type":"text"}]}]}`, 204, ""},
 
