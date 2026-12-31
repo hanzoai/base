@@ -31,7 +31,9 @@
 // candidate, an application or an activity, and makes or changes a workflow. A
 // note, task, attachment, list, segment or org view is removed by whoever made
 // it or by an admin, a favorite only by its owner. An activity's data is fixed
-// once written, and an actor named in it is the caller.
+// once written, and an actor named in it is the caller. A member who reads can
+// page through every record; the rules give no narrower export. A CRM installed
+// with earlier rules takes these when its Base is next opened (close.go).
 //
 // Blank-import the package to offer the module; install it with
 // POST /v1/modules/crm.

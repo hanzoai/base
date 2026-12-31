@@ -624,7 +624,11 @@ func TestMutations(t *testing.T) {
 		t.Fatalf("the newest entry is not the last write: %v", edges[0])
 	}
 
-	deleted := f.ok(t, f.ann, `mutation($id: ID!) { deletePerson(id: $id) }`, map[string]any{"id": id})
+	// a member does not erase a contact; an admin does
+	if r := f.gql(t, f.ann, `mutation($id: ID!) { deletePerson(id: $id) }`, map[string]any{"id": id}); r.messages() == "" {
+		t.Fatal("a member erased a contact")
+	}
+	deleted := f.ok(t, f.bob, `mutation($id: ID!) { deletePerson(id: $id) }`, map[string]any{"id": id})
 	if deleted["deletePerson"] != id {
 		t.Fatalf("deleted %v", deleted)
 	}

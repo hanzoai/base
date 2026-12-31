@@ -16,6 +16,8 @@ import (
 	"path/filepath"
 	"runtime"
 
+	// a module's migration is one of this tree's, so the fixture records it too
+	_ "hanzo.ai/base/modules/crm"
 	"hanzo.ai/base/tests"
 	"hanzo.ai/dbx"
 )

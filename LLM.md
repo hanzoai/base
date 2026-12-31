@@ -211,8 +211,10 @@ unchanged.
 
 **CRM rules are roles.** `modules/crm` admits `@request.auth.role` owner, admin
 or member and nobody else; erasing contact records and activities and managing
-workflows take `@request.auth.admin`. An installed CRM takes new rules only when
-the module is installed again (`replaces`). JSON fields refuse a name said twice.
+workflows take `@request.auth.admin`. An installed CRM takes the new rules when
+its Base is next opened (migration `1790000300`, rules only; one that cannot be
+applied locks the operation). Members still page through every record: the rules
+let a member read, and there is no separate export to close. JSON fields refuse a name said twice.
 
 **Grow never drops.** `core.GrowCollections` creates what is missing and adds
 fields, select values and indexes by name, keeping every field, rule, option and
