@@ -103,10 +103,10 @@ type Client struct {
 
 // New creates a Client.
 // If both tasksURL and zapAddr are empty, everything runs locally.
-// If zapAddr is set, ZAP transport is preferred. When zap+pq:// or
-// zap+purepq:// (or HANZO_ZAP_REQUIRE_PQ=true) is configured, the client fails
-// closed on Pure-PQ mTLS 1.3 and never silently downgrades to plaintext HTTP or
-// local execution.
+// If zapAddr is set, ZAP transport is preferred. zap:// (canonical) as well as
+// zap+pq://, zap+purepq://, and zap+native+pq:// (or HANZO_ZAP_REQUIRE_PQ=true)
+// unconditionally fail closed on Pure-PQ mTLS 1.3 and never silently downgrade
+// to plaintext HTTP or local execution.
 func New(tasksURL, zapAddr string, handler Handler) *Client {
 	hc := &http.Client{
 		Timeout: 10 * time.Second,

@@ -10,11 +10,11 @@
 // (sdk/zt/zap_transport.go, sdk/plane/zap_stream_server.go).
 //
 // Supported schemes:
-//   - "zap+native+pq://" / "zap+pq://" / "zap+purepq://" -> Pure Native Binary ZAP over fail-closed Pure-PQ mTLS 1.3
+//   - "zap://"                                           -> canonical Pure Native Binary ZAP over fail-closed Pure-PQ mTLS 1.3 (ML-KEM-1024 + FIPS 204 ML-DSA-65, NextProtos nil — NEVER plaintext)
+//   - "zap+pq://" / "zap+purepq://" / "zap+native+pq://" -> Pure Native Binary ZAP over fail-closed Pure-PQ mTLS 1.3 (fleet-cutover aliases)
+//   - "unix://" / local socket path                      -> local loopback UDS IPC
 //   - "zap-http://" / "zap+http://" / "zaphttp://"       -> refused fail-closed (ErrZapHTTPForbidden)
 //   - "zap+tls://"                                       -> refused fail-closed (transport.ErrPurePQRequired)
-//   - "zap://"                                           -> refused when strictPQ is true; otherwise upgraded
-//                                                           to Pure-PQ mTLS 1.3 when HANZO_ZAP_REQUIRE_PQ=true
 //   - "http://" / "https://"                             -> standard net/http (unchanged)
 package zappq
 
@@ -45,11 +45,12 @@ import (
 )
 
 const (
-	SchemeNativePQ = "zap+native+pq://"
+	SchemeZAP      = "zap://"
 	SchemePQ       = "zap+pq://"
 	SchemePurePQ   = "zap+purepq://"
+	SchemeNativePQ = "zap+native+pq://"
 	SchemeTLS      = "zap+tls://"
-	SchemePlain    = "zap://"
+	SchemeUnix     = "unix://"
 
 	// Native zero-copy binary PQ ZAP wire message types (upper byte of ZAP flags).
 	MsgTypeOpRequest   uint16 = 0x82
@@ -95,7 +96,7 @@ const (
 
 // ErrZapHTTPForbidden is returned fail-closed whenever a legacy ZAP-HTTP/1.0
 // scheme (zap-http://, zap+http://, zaphttp://) is configured.
-var ErrZapHTTPForbidden = errors.New("zappq: legacy ZAP-HTTP/1.0 scheme is forbidden; use Pure Native Binary PQ ZAP (zap+pq://)")
+var ErrZapHTTPForbidden = errors.New("zappq: legacy ZAP-HTTP/1.0 scheme is forbidden; use Pure Native Binary PQ ZAP (zap://)")
 
 // HeaderPair is a single binary-framed header key/value pair.
 type HeaderPair struct {
@@ -115,7 +116,7 @@ func IsZapHTTPScheme(raw string) bool {
 }
 
 // EnvRequirePQ reports whether HANZO_ZAP_REQUIRE_PQ requests Pure-PQ mTLS 1.3
-// upgrade for bare / zap:// endpoints.
+// upgrade for bare host:port endpoints.
 func EnvRequirePQ() bool {
 	v := strings.ToLower(strings.TrimSpace(os.Getenv("HANZO_ZAP_REQUIRE_PQ")))
 	return v == "1" || v == "true" || v == "yes" || v == "on"
@@ -124,18 +125,21 @@ func EnvRequirePQ() bool {
 // IsZAPEndpoint reports whether raw begins with any zap*:// scheme.
 func IsZAPEndpoint(raw string) bool {
 	low := strings.ToLower(strings.TrimSpace(raw))
-	return strings.HasPrefix(low, SchemeNativePQ) ||
+	return strings.HasPrefix(low, SchemeZAP) ||
+		strings.HasPrefix(low, SchemeNativePQ) ||
 		strings.HasPrefix(low, SchemePQ) ||
 		strings.HasPrefix(low, SchemePurePQ) ||
 		strings.HasPrefix(low, SchemeTLS) ||
-		strings.HasPrefix(low, SchemePlain) ||
 		IsZapHTTPScheme(low)
 }
 
-// IsPurePQEndpoint reports whether raw explicitly selects Pure-PQ ZAP.
+// IsPurePQEndpoint reports whether raw selects Pure-PQ ZAP.
+// zap:// is the canonical primary Pure-PQ scheme; zap+pq://, zap+purepq://,
+// and zap+native+pq:// are accepted aliases during fleet cutover.
 func IsPurePQEndpoint(raw string) bool {
 	low := strings.ToLower(strings.TrimSpace(raw))
-	return strings.HasPrefix(low, SchemeNativePQ) ||
+	return strings.HasPrefix(low, SchemeZAP) ||
+		strings.HasPrefix(low, SchemeNativePQ) ||
 		strings.HasPrefix(low, SchemePQ) ||
 		strings.HasPrefix(low, SchemePurePQ)
 }
@@ -151,9 +155,14 @@ func NetworkOf(addr string) string {
 // ParseAddr parses a ZAP endpoint (optionally carrying a path suffix) into the
 // dial authority, optional path suffix, and whether Pure-PQ mTLS 1.3 is required.
 //
+// "zap://" is the canonical primary Pure-PQ scheme and unconditionally sets
+// purePQ = true (fail-closed ML-KEM-1024 + FIPS 204 ML-DSA-65, NextProtos nil —
+// never plaintext). Fleet-cutover aliases "zap+pq://", "zap+purepq://", and
+// "zap+native+pq://" also set purePQ = true.
+// Only explicit local UDS ("unix://..." or a bare filesystem socket path) uses
+// local IPC without TLS.
 // Legacy ZAP-HTTP/1.0 schemes are always refused with ErrZapHTTPForbidden.
 // "zap+tls://" is always refused with transport.ErrPurePQRequired.
-// When strictPQ is true, plaintext "zap://" is refused with transport.ErrPurePQRequired.
 func ParseAddr(raw string, strictPQ bool) (addr, suffix string, purePQ bool, err error) {
 	s := strings.TrimSpace(raw)
 	low := strings.ToLower(s)
@@ -162,6 +171,15 @@ func ParseAddr(raw string, strictPQ bool) (addr, suffix string, purePQ bool, err
 		return "", "", true, fmt.Errorf("%w: %q", ErrZapHTTPForbidden, s)
 	case strings.HasPrefix(low, SchemeTLS):
 		return "", "", true, fmt.Errorf("zappq: non-pure-PQ endpoint %q refused: %w", s, transport.ErrPurePQRequired)
+	case strings.HasPrefix(low, SchemeUnix):
+		s = s[len(SchemeUnix):]
+		if NetworkOf(s) != "unix" {
+			return "", "", false, fmt.Errorf("zappq: invalid unix socket path in %q", raw)
+		}
+		return s, "", false, nil
+	case strings.HasPrefix(low, SchemeZAP):
+		s = s[len(SchemeZAP):]
+		purePQ = true
 	case strings.HasPrefix(low, SchemeNativePQ):
 		s = s[len(SchemeNativePQ):]
 		purePQ = true
@@ -171,14 +189,8 @@ func ParseAddr(raw string, strictPQ bool) (addr, suffix string, purePQ bool, err
 	case strings.HasPrefix(low, SchemePQ):
 		s = s[len(SchemePQ):]
 		purePQ = true
-	case strings.HasPrefix(low, SchemePlain):
-		if strictPQ {
-			return "", "", true, fmt.Errorf("zappq: plaintext endpoint %q refused: %w", s, transport.ErrPurePQRequired)
-		}
-		s = s[len(SchemePlain):]
-		purePQ = EnvRequirePQ()
 	default:
-		if NetworkOf(s) == "tcp" && EnvRequirePQ() {
+		if NetworkOf(s) == "tcp" && (strictPQ || EnvRequirePQ()) {
 			purePQ = true
 		}
 	}
@@ -880,13 +892,13 @@ func (e ErrorTransport) RoundTrip(*http.Request) (*http.Response, error) {
 // ResolveHTTP resolves an internal service endpoint into an http.Request-safe
 // base URL and an *http.Client backed by either standard net/http (for
 // http:// / https://) or Pure Native Binary PQ ZAP (0x82/0x83/0x84, NextProtos
-// nil) for zap+native+pq://, zap+pq://, zap+purepq://, zap://, or bare
-// addresses.
+// nil) for zap:// (canonical), zap+pq://, zap+purepq://, zap+native+pq://, or
+// bare TCP addresses, and local UDS IPC for unix:// or bare socket paths.
 //
 // Legacy zap-http:// / zap+http:// / zaphttp:// are refused fail-closed with
 // ErrZapHTTPForbidden. Non-Pure-PQ zap+tls:// is always refused with
-// transport.ErrPurePQRequired. When strictPQ is true, plaintext zap:// is also
-// refused fail-closed with transport.ErrPurePQRequired.
+// transport.ErrPurePQRequired. zap:// unconditionally enforces fail-closed
+// Pure-PQ mTLS 1.3 (ML-KEM-1024 + FIPS 204 ML-DSA-65, NextProtos nil).
 func ResolveHTTP(endpoint string, timeout time.Duration, envPrefix string, strictPQ bool) (baseURL string, client *http.Client, isZAP bool, purePQ bool, err error) {
 	ep := strings.TrimSpace(endpoint)
 	if ep == "" {

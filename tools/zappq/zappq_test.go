@@ -116,15 +116,15 @@ func genPurePQBundle(t *testing.T) (dir string, serverTLS *tls.Config) {
 }
 
 func TestResolveHTTPPurePQRoundTripAndFailClosed(t *testing.T) {
-	// Plaintext zap:// and zap+tls:// must fail closed when strictPQ is true.
-	for _, bad := range []string{"zap://127.0.0.1:9999", "zap+tls://127.0.0.1:9999"} {
-		_, client, _, _, err := ResolveHTTP(bad, time.Second, "TEST", true)
+	// Non-Pure-PQ zap+tls:// must always fail closed.
+	for _, strict := range []bool{false, true} {
+		_, client, _, _, err := ResolveHTTP("zap+tls://127.0.0.1:9999", time.Second, "TEST", strict)
 		if !errors.Is(err, transport.ErrPurePQRequired) {
-			t.Fatalf("ResolveHTTP(%q): err=%v, want ErrPurePQRequired", bad, err)
+			t.Fatalf("ResolveHTTP(zap+tls://, strict=%v): err=%v, want ErrPurePQRequired", strict, err)
 		}
 		req, _ := http.NewRequest(http.MethodGet, "http://127.0.0.1:9999/ping", nil)
 		if _, rerr := client.Do(req); !errors.Is(rerr, transport.ErrPurePQRequired) {
-			t.Fatalf("ErrorTransport(%q): err=%v, want ErrPurePQRequired", bad, rerr)
+			t.Fatalf("ErrorTransport(zap+tls://): err=%v, want ErrPurePQRequired", rerr)
 		}
 	}
 
@@ -140,21 +140,34 @@ func TestResolveHTTPPurePQRoundTripAndFailClosed(t *testing.T) {
 		}
 	}
 
-	// Missing Pure-PQ certs must fail closed on zap+pq://.
+	// zap:// (canonical) and fleet-cutover aliases must unconditionally select
+	// Pure-PQ (even with strictPQ=false) and fail closed without Pure-PQ certs.
 	t.Setenv("HANZO_PQ_TLS_DIR", "")
 	t.Setenv("HANZO_ZAP_TLS_CERT", "")
 	t.Setenv("HANZO_ZAP_TLS_KEY", "")
 	t.Setenv("HANZO_ZAP_TLS_CA", "")
-	baseURL, client, isZAP, purePQ, err := ResolveHTTP("zap+pq://127.0.0.1:9999/v1/health", time.Second, "TEST", true)
-	if err != nil {
-		t.Fatalf("ResolveHTTP(zap+pq://): unexpected build error: %v", err)
+	for _, scheme := range []string{SchemeZAP, SchemePQ, SchemePurePQ, SchemeNativePQ} {
+		ep := scheme + "127.0.0.1:9999/v1/health"
+		if !IsPurePQEndpoint(ep) {
+			t.Fatalf("IsPurePQEndpoint(%q) = false, want true", ep)
+		}
+		baseURL, client, isZAP, purePQ, err := ResolveHTTP(ep, time.Second, "TEST", false)
+		if err != nil {
+			t.Fatalf("ResolveHTTP(%q): unexpected build error: %v", ep, err)
+		}
+		if !isZAP || !purePQ || baseURL != "http://127.0.0.1:9999/v1/health" {
+			t.Fatalf("%q: got (%q, zap=%v, pq=%v)", ep, baseURL, isZAP, purePQ)
+		}
+		req, _ := http.NewRequest(http.MethodGet, baseURL, nil)
+		if _, err := client.Do(req); !errors.Is(err, transport.ErrPurePQRequired) {
+			t.Fatalf("%q without certs: err=%v, want ErrPurePQRequired", ep, err)
+		}
 	}
-	if !isZAP || !purePQ || baseURL != "http://127.0.0.1:9999/v1/health" {
-		t.Fatalf("got (%q, zap=%v, pq=%v)", baseURL, isZAP, purePQ)
-	}
-	req, _ := http.NewRequest(http.MethodGet, baseURL, nil)
-	if _, err := client.Do(req); !errors.Is(err, transport.ErrPurePQRequired) {
-		t.Fatalf("missing certs: err=%v, want ErrPurePQRequired", err)
+
+	// Only explicit unix:// (or bare socket path) selects local IPC (purePQ=false).
+	uAddr, uSuffix, uPQ, uErr := ParseAddr("unix:///run/hanzo/base.sock", true)
+	if uErr != nil || uAddr != "/run/hanzo/base.sock" || uSuffix != "" || uPQ {
+		t.Fatalf("ParseAddr(unix://): got (%q, %q, pq=%v, err=%v)", uAddr, uSuffix, uPQ, uErr)
 	}
 
 	// Full Pure Native Binary PQ ZAP (0x82/0x83/0x84, NextProtos nil) round-trip.
@@ -256,34 +269,39 @@ func TestResolveHTTPPurePQRoundTripAndFailClosed(t *testing.T) {
 		t.Fatalf("NextProtos = %v, want nil", cliTLS.NextProtos)
 	}
 
-	// Unary 0x82/0x83 with explicit Host preservation.
-	baseURL, client, _, _, err = ResolveHTTP("zap+native+pq://"+rawLn.Addr().String()+"/v1/ping", 5*time.Second, "TEST", true)
-	if err != nil {
-		t.Fatalf("ResolveHTTP: %v", err)
-	}
-	req, _ = http.NewRequest(http.MethodGet, baseURL, nil)
-	req.Host = "internal.hanzo.zt"
-	resp, err := client.Do(req)
-	if err != nil {
-		t.Fatalf("Do(zap+native+pq://): %v", err)
-	}
-	body, _ := io.ReadAll(resp.Body)
-	resp.Body.Close()
-	if resp.StatusCode != http.StatusOK || string(body) != "ok:/v1/ping" {
-		t.Fatalf("got %d %q, want 200 ok:/v1/ping", resp.StatusCode, string(body))
-	}
+	// Unary 0x82/0x83 with explicit Host preservation over canonical zap:// and cutover alias zap+native+pq://.
+	for _, scheme := range []string{SchemeZAP, SchemeNativePQ} {
+		baseURL, client, _, purePQ, err := ResolveHTTP(scheme+rawLn.Addr().String()+"/v1/ping", 5*time.Second, "TEST", false)
+		if err != nil {
+			t.Fatalf("ResolveHTTP(%s): %v", scheme, err)
+		}
+		if !purePQ {
+			t.Fatalf("ResolveHTTP(%s): purePQ=false, want true", scheme)
+		}
+		req, _ := http.NewRequest(http.MethodGet, baseURL, nil)
+		req.Host = "internal.hanzo.zt"
+		resp, err := client.Do(req)
+		if err != nil {
+			t.Fatalf("Do(%s): %v", scheme, err)
+		}
+		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK || string(body) != "ok:/v1/ping" {
+			t.Fatalf("%s: got %d %q, want 200 ok:/v1/ping", scheme, resp.StatusCode, string(body))
+		}
 
-	mu.Lock()
-	if len(seenALPN) != 0 || seenNegProto != "" {
-		t.Fatalf("ALPN = %v / negotiated=%q, want empty (NextProtos: nil)", seenALPN, seenNegProto)
+		mu.Lock()
+		if len(seenALPN) != 0 || seenNegProto != "" {
+			t.Fatalf("%s: ALPN = %v / negotiated=%q, want empty (NextProtos: nil)", scheme, seenALPN, seenNegProto)
+		}
+		if seenTLSVersion != tls.VersionTLS13 || seenCurveID != tls.MLKEM1024 {
+			t.Fatalf("%s: TLS state = (0x%x, %v), want (TLS 1.3, MLKEM1024)", scheme, seenTLSVersion, seenCurveID)
+		}
+		if seenHost != "internal.hanzo.zt" {
+			t.Fatalf("%s: Host header on wire = %q, want internal.hanzo.zt", scheme, seenHost)
+		}
+		mu.Unlock()
 	}
-	if seenTLSVersion != tls.VersionTLS13 || seenCurveID != tls.MLKEM1024 {
-		t.Fatalf("TLS state = (0x%x, %v), want (TLS 1.3, MLKEM1024)", seenTLSVersion, seenCurveID)
-	}
-	if seenHost != "internal.hanzo.zt" {
-		t.Fatalf("Host header on wire = %q, want internal.hanzo.zt", seenHost)
-	}
-	mu.Unlock()
 
 	// Streaming 0x84 StreamFrame round-trip.
 	streamURL, streamClient, _, _, err := ResolveHTTP("zap+pq://"+rawLn.Addr().String(), 5*time.Second, "TEST", true)

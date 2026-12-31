@@ -53,7 +53,23 @@ func TestTasksFailClosedOnPurePQZAP(t *testing.T) {
 		t.Fatalf("Now(zap+tls://): err=%v, want ErrPurePQRequired", err)
 	}
 
-	// Plaintext zap:// on tasksURL must fail closed.
+	// Canonical zap:// on zapAddr must enforce Pure-PQ fail-closed without certs
+	// and never fall back to HTTP or local execution.
+	cZap := New(srv.URL, "zap://127.0.0.1:19999", func(string, map[string]any) {
+		localRan.Store(true)
+	})
+	t.Cleanup(cZap.Stop)
+	if err := cZap.Now("billing.sync", map[string]any{"k": "v"}); !errors.Is(err, transport.ErrPurePQRequired) {
+		t.Fatalf("Now(zap://) without certs: err=%v, want ErrPurePQRequired", err)
+	}
+	if httpHits.Load() != 0 {
+		t.Fatalf("zap:// silently downgraded to HTTP (%d hits)", httpHits.Load())
+	}
+	if localRan.Load() {
+		t.Fatal("zap:// silently fell back to local execution")
+	}
+
+	// Canonical zap:// on tasksURL must fail closed without Pure-PQ certs.
 	c3 := New("zap://127.0.0.1:19999", "", nil)
 	t.Cleanup(c3.Stop)
 	if err := c3.post("/v1/tasks/namespaces/default/workflows", map[string]any{}); !errors.Is(err, transport.ErrPurePQRequired) {

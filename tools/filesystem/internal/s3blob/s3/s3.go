@@ -58,7 +58,7 @@ type S3 struct {
 
 	Bucket       string
 	Region       string
-	Endpoint     string // can be with or without the schema (http://, https://, zap+pq://, zap+purepq://)
+	Endpoint     string // can be with or without the schema (http://, https://, zap://, zap+pq://, zap+purepq://)
 	AccessKey    string
 	SecretKey    string
 	UsePathStyle bool
@@ -93,7 +93,7 @@ func (s3 *S3) URL(path string) string {
 	} else if after, ok := strings.CutPrefix(endpoint, zappq.SchemePQ); ok {
 		endpoint = after
 		scheme = "http"
-	} else if after, ok := strings.CutPrefix(endpoint, zappq.SchemePlain); ok {
+	} else if after, ok := strings.CutPrefix(endpoint, zappq.SchemeZAP); ok {
 		endpoint = after
 		scheme = "http"
 	} else if after, ok := strings.CutPrefix(endpoint, zappq.SchemeTLS); ok {

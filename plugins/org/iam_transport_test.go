@@ -210,10 +210,11 @@ func TestResolveIAMSelectsWireByScheme(t *testing.T) {
 		{"https://hanzo.id/", "https://hanzo.id", false, false},
 		{"http://iam.hanzo.svc:8000", "http://iam.hanzo.svc:8000", false, false},
 		{"iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, false},
-		{"zap://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, false},
+		{"zap://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, true},
 		{"zap+pq://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, true},
 		{"zap+purepq://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, true},
 		{"zap+native+pq://iam.hanzo.svc:9653", "http://iam.hanzo.svc:9653", true, true},
+		{"unix:///run/hanzo/iam.sock", "http://iam", true, false},
 		{"/run/hanzo/iam.sock", "http://iam", true, false},
 	} {
 		url, client := resolveIAM(tc.endpoint, 0)
@@ -399,31 +400,33 @@ func TestIAMClientOverPurePQZAP(t *testing.T) {
 		t.Fatalf("NextProtos = %v, want nil", cliTLS.NextProtos)
 	}
 
-	user, err := ValidateIAMToken("tok-pq", Config{
-		IAMEndpoint: "https://hanzo.id",
-		IAMAddress:  "zap+pq://" + rawLn.Addr().String(),
-	})
-	if err != nil {
-		t.Fatalf("ValidateIAMToken(zap+pq://): %v", err)
-	}
-	if user.ID != "u-pq" || user.Email != "pq@hanzo.ai" {
-		t.Fatalf("unexpected user %+v", user)
-	}
+	for _, scheme := range []string{zappq.SchemeZAP, zappq.SchemePQ} {
+		user, err := ValidateIAMToken("tok-pq", Config{
+			IAMEndpoint: "https://hanzo.id",
+			IAMAddress:  scheme + rawLn.Addr().String(),
+		})
+		if err != nil {
+			t.Fatalf("ValidateIAMToken(%s): %v", scheme, err)
+		}
+		if user.ID != "u-pq" || user.Email != "pq@hanzo.ai" {
+			t.Fatalf("%s: unexpected user %+v", scheme, user)
+		}
 
-	mu.Lock()
-	if len(seenALPN) != 0 || seenNegProto != "" {
-		t.Fatalf("server observed ALPN=%v negotiated=%q, want empty (NextProtos: nil)", seenALPN, seenNegProto)
+		mu.Lock()
+		if len(seenALPN) != 0 || seenNegProto != "" {
+			t.Fatalf("%s: server observed ALPN=%v negotiated=%q, want empty (NextProtos: nil)", scheme, seenALPN, seenNegProto)
+		}
+		if seenTLSVersion != tls.VersionTLS13 || seenCurveID != tls.MLKEM1024 {
+			t.Fatalf("%s: server observed TLS=(0x%x, %v), want (TLS 1.3, MLKEM1024)", scheme, seenTLSVersion, seenCurveID)
+		}
+		if seenOpID != "GET /v1/iam/oauth/userinfo" {
+			t.Fatalf("%s: OpID = %q, want GET /v1/iam/oauth/userinfo", scheme, seenOpID)
+		}
+		if seenHost != rawLn.Addr().String() {
+			t.Fatalf("%s: Host header = %q, want %q", scheme, seenHost, rawLn.Addr().String())
+		}
+		mu.Unlock()
 	}
-	if seenTLSVersion != tls.VersionTLS13 || seenCurveID != tls.MLKEM1024 {
-		t.Fatalf("server observed TLS=(0x%x, %v), want (TLS 1.3, MLKEM1024)", seenTLSVersion, seenCurveID)
-	}
-	if seenOpID != "GET /v1/iam/oauth/userinfo" {
-		t.Fatalf("OpID = %q, want GET /v1/iam/oauth/userinfo", seenOpID)
-	}
-	if seenHost != rawLn.Addr().String() {
-		t.Fatalf("Host header = %q, want %q", seenHost, rawLn.Addr().String())
-	}
-	mu.Unlock()
 
 	// Verify 0x84 streaming over Pure-PQ mTLS 1.3 TCP and custom Host header.
 	baseURL, hc := resolveIAM("zap+native+pq://"+rawLn.Addr().String(), 5*time.Second)
@@ -450,7 +453,7 @@ func TestIAMClientOverPurePQZAP(t *testing.T) {
 }
 
 func TestIAMPurePQFailClosedEnforcement(t *testing.T) {
-	// 1. Missing Pure-PQ mTLS credentials on zap+pq:// must fail closed.
+	// 1. Missing Pure-PQ mTLS credentials on zap:// (canonical) and zap+pq:// must fail closed.
 	t.Setenv("IAM_ZAP_TLS_CERT", "")
 	t.Setenv("IAM_ZAP_TLS_KEY", "")
 	t.Setenv("IAM_ZAP_TLS_CA", "")
@@ -463,10 +466,12 @@ func TestIAMPurePQFailClosedEnforcement(t *testing.T) {
 	t.Setenv("HANZO_PQ_TLS_DIR", "")
 	t.Setenv("ZAP_TLS_DIR", "")
 
-	baseURL, hc := resolveIAM("zap+pq://127.0.0.1:19653", time.Second)
-	req, _ := http.NewRequest(http.MethodGet, baseURL+"/v1/iam/oauth/userinfo", nil)
-	if _, err := hc.Do(req); !errors.Is(err, transport.ErrPurePQRequired) {
-		t.Fatalf("zap+pq:// without certs: err=%v, want ErrPurePQRequired", err)
+	for _, scheme := range []string{zappq.SchemeZAP, zappq.SchemePQ} {
+		baseURL, hc := resolveIAM(scheme+"127.0.0.1:19653", time.Second)
+		req, _ := http.NewRequest(http.MethodGet, baseURL+"/v1/iam/oauth/userinfo", nil)
+		if _, err := hc.Do(req); !errors.Is(err, transport.ErrPurePQRequired) {
+			t.Fatalf("%s without certs: err=%v, want ErrPurePQRequired", scheme, err)
+		}
 	}
 
 	// 2. Classical (ECDSA P-256) server & certs must be rejected fail-closed.
@@ -564,10 +569,12 @@ func TestIAMPurePQFailClosedEnforcement(t *testing.T) {
 
 	t.Setenv("HANZO_PQ_TLS_DIR", pqDir)
 	t.Setenv("IAM_ZAP_TLS_SERVER_NAME", "localhost")
-	baseURL, hc = resolveIAM("zap+pq://"+rawLn.Addr().String(), 2*time.Second)
-	req, _ = http.NewRequest(http.MethodGet, baseURL+"/v1/iam/oauth/userinfo", nil)
-	if _, err := hc.Do(req); err == nil {
-		t.Fatal("Pure-PQ client succeeded against classical X25519/P-256 server; expected fail-closed error")
+	for _, scheme := range []string{zappq.SchemeZAP, zappq.SchemePQ} {
+		baseURL, hc := resolveIAM(scheme+rawLn.Addr().String(), 2*time.Second)
+		req, _ := http.NewRequest(http.MethodGet, baseURL+"/v1/iam/oauth/userinfo", nil)
+		if _, err := hc.Do(req); err == nil {
+			t.Fatalf("Pure-PQ client (%s) succeeded against classical X25519/P-256 server; expected fail-closed error", scheme)
+		}
 	}
 }
 

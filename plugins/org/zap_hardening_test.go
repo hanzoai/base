@@ -29,7 +29,7 @@ func TestOrgInternalClientsFailClosedOnNonPurePQZAP(t *testing.T) {
 		t.Fatalf("resolveIAM(zap+tls://): err=%v, want ErrPurePQRequired", err)
 	}
 
-	// ComplianceClient must refuse zap://, zap+tls://, and certless zap+pq:// fail closed.
+	// ComplianceClient must fail closed on zap+tls:// and certless zap:// / zap+pq://.
 	for _, ep := range []string{
 		"zap://compliance.hanzo.svc:9655",
 		"zap+tls://compliance.hanzo.svc:9655",

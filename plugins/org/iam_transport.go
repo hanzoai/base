@@ -39,11 +39,13 @@ var ErrZapHTTPForbidden = zappq.ErrZapHTTPForbidden
 // against and the client that carries them.
 //
 // Schemes:
-//   - "http://" / "https://"                                -> standard net/http
-//   - "zap-http://" / "zap+http://" / "zaphttp://"          -> refused fail-closed (ErrZapHTTPForbidden)
-//   - "zap+tls://"                                          -> refused fail-closed (transport.ErrPurePQRequired)
-//   - "zap+native+pq://" / "zap+pq://" / "zap+purepq://"    -> Pure Native Binary ZAP (0x82/0x83/0x84) over fail-closed Pure-PQ mTLS 1.3 (ML-KEM-1024 + ML-DSA)
-//   - "zap://" / bare host:port / unix                      -> Pure Native Binary ZAP (0x82/0x83/0x84; strict Pure-PQ TLS 1.3 on TCP)
+//   - "http://" / "https://"                                      -> standard net/http
+//   - "zap-http://" / "zap+http://" / "zaphttp://"                -> refused fail-closed (ErrZapHTTPForbidden)
+//   - "zap+tls://"                                                -> refused fail-closed (transport.ErrPurePQRequired)
+//   - "zap://" (canonical) / "zap+pq://" / "zap+purepq://" /
+//     "zap+native+pq://"                                          -> Pure Native Binary ZAP (0x82/0x83/0x84) over fail-closed Pure-PQ mTLS 1.3 (ML-KEM-1024 + ML-DSA-65, NextProtos nil)
+//   - "unix://" / local socket path                               -> Pure Native Binary ZAP over local loopback UDS IPC
+//   - bare host:port                                              -> Pure Native Binary ZAP (strict Pure-PQ TLS 1.3 on TCP)
 func resolveIAM(endpoint string, timeout time.Duration) (baseURL string, client *http.Client) {
 	ep := strings.TrimSpace(endpoint)
 	if ep == "" {
@@ -64,6 +66,8 @@ func resolveIAM(endpoint string, timeout time.Duration) (baseURL string, client 
 	case strings.HasPrefix(low, "zap+tls://"):
 		err := fmt.Errorf("iam zap: non-pure-PQ endpoint %q refused: %w", ep, transport.ErrPurePQRequired)
 		return "http://iam.invalid", &http.Client{Timeout: timeout, Transport: zappq.ErrorTransport{Err: err}}
+	case strings.HasPrefix(low, zappq.SchemeUnix):
+		ep = ep[len(zappq.SchemeUnix):]
 	case strings.HasPrefix(low, zapNativePQScheme):
 		ep = ep[len(zapNativePQScheme):]
 		purePQ = true
@@ -75,6 +79,7 @@ func resolveIAM(endpoint string, timeout time.Duration) (baseURL string, client 
 		purePQ = true
 	case strings.HasPrefix(low, zapScheme):
 		ep = ep[len(zapScheme):]
+		purePQ = true
 	}
 
 	netw := networkOf(ep)

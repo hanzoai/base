@@ -17,32 +17,32 @@ func TestS3ZAPEndpointURLAndFailClosed(t *testing.T) {
 	t.Setenv("S3_ZAP_TLS_KEY", "")
 	t.Setenv("S3_ZAP_TLS_CA", "")
 
-	c := &S3{
-		Bucket:       "bkt",
-		Region:       "us-east-1",
-		Endpoint:     "zap+pq://s3.hanzo.svc:18901",
-		AccessKey:    "ak",
-		SecretKey:    "sk",
-		UsePathStyle: true,
-	}
-	if got := c.URL("dir/file.txt"); got != "http://s3.hanzo.svc:18901/bkt/dir/file.txt" {
-		t.Fatalf("URL() = %q, want http://s3.hanzo.svc:18901/bkt/dir/file.txt", got)
-	}
-	if _, err := c.GetObject(context.Background(), "dir/file.txt"); !errors.Is(err, transport.ErrPurePQRequired) {
-		t.Fatalf("zap+pq:// without certs: err=%v, want ErrPurePQRequired", err)
-	}
-
-	for _, bad := range []string{"zap://s3.hanzo.svc:18901", "zap+tls://s3.hanzo.svc:18901"} {
-		badClient := &S3{
+	for _, ep := range []string{"zap://s3.hanzo.svc:18901", "zap+pq://s3.hanzo.svc:18901"} {
+		c := &S3{
 			Bucket:       "bkt",
 			Region:       "us-east-1",
-			Endpoint:     bad,
+			Endpoint:     ep,
 			AccessKey:    "ak",
 			SecretKey:    "sk",
 			UsePathStyle: true,
 		}
-		if _, err := badClient.GetObject(context.Background(), "k"); !errors.Is(err, transport.ErrPurePQRequired) {
-			t.Fatalf("GetObject(%q): err=%v, want ErrPurePQRequired", bad, err)
+		if got := c.URL("dir/file.txt"); got != "http://s3.hanzo.svc:18901/bkt/dir/file.txt" {
+			t.Fatalf("URL(%q) = %q, want http://s3.hanzo.svc:18901/bkt/dir/file.txt", ep, got)
 		}
+		if _, err := c.GetObject(context.Background(), "dir/file.txt"); !errors.Is(err, transport.ErrPurePQRequired) {
+			t.Fatalf("%s without certs: err=%v, want ErrPurePQRequired", ep, err)
+		}
+	}
+
+	badClient := &S3{
+		Bucket:       "bkt",
+		Region:       "us-east-1",
+		Endpoint:     "zap+tls://s3.hanzo.svc:18901",
+		AccessKey:    "ak",
+		SecretKey:    "sk",
+		UsePathStyle: true,
+	}
+	if _, err := badClient.GetObject(context.Background(), "k"); !errors.Is(err, transport.ErrPurePQRequired) {
+		t.Fatalf("GetObject(zap+tls://): err=%v, want ErrPurePQRequired", err)
 	}
 }
