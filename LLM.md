@@ -315,3 +315,10 @@ is `BASE_FRAME_ANCESTORS` (default `'self'`). It signs in with IAM PKCE
 Paths are `/v1`. Hanzo IAM is the only auth. Zen models are Hanzo's own, and no
 upstream model or product is named. Docs are plain and short, and every command
 in them has been run.
+
+## Canonical Standards (HIP-1528)
+
+- **Naming:** Plain CS/systems nouns only (`db`, `lease`, `id`, `idempotency`, `redact`, `geo`, `meter`, `drain`, `rpc`, `cluster`, `testutil`). Never invent poetic or thesaurus-Latin package/type/symbol names.
+- **Data Topology:** 1 DB per service (`<service>.db` SQLite locally, `<service>` DB on shared `hanzo-sql` in prod) + `org_id` column + fail-closed Postgres RLS (`USING (org_id = NULLIF(current_setting('app.org_id', true), ''))`). Zero per-tenant `s_<52>` schemas (lazy-only per-tenant isolation is restricted to `hanzoai/base` user-defined custom tables). Heavy append-only/index data (`audit_log`, search indexes, CI logs, o11y) lives in `hanzo-datastore` + `s3`, never Postgres.
+- **Transport & Ports:** Unified Pure-PQ mTLS 1.3 (`ML-KEM-1024 + ML-DSA-65/87`) ZAP `:9999` (`zap://<host>.zt`, zero port numbers in config) over the network and ZAP over UDS locally. Zero HTTP consensus; zero legacy `:9182`/`:2380`/`:9631`/`:19653`/`:6222`/`:8222`; zero hybrid `ML-KEM-768`/`X-Wing` or `ringtail` on ZAP/consensus.
+- **Multi-Agent Coordination & Factory:** Coordinate via `hanzo-mcp` (`memory`, `tracker`, `agent`/`inbox`, `think`, `research`). All pushes, PRs, issues, and CI run exclusively on Hanzo Factory (`git@git.zt` / `https://factory.hanzo.ai`) — never push to GitHub. `LLM.md` is the sole tracked project memory file; `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, and `QWEN.md` are local gitignored symlinks to `LLM.md`.

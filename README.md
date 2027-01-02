@@ -16,15 +16,15 @@ org's data lives in a database file of its own.
 Hanzo Base speaks native zero-copy binary ZAP alongside `/v1` HTTP and enforces
 fail-closed post-quantum transport security across all internal service hops:
 
-- **Native ZAP listener (`zap+pq://`, `zap+unix://`, `zap+vsock://`)**: Opens
-  on port `9999` (`--zap`, `ZAP_ADDR`, `ZAP_PORT`) or a host Unix domain socket
-  (`zap+unix:///run/hanzo-base/base.sock`) and microVM `zap+vsock://` channel,
-  routing through the exact same `/v1` handlers, access rules, and Hanzo IAM
-  middleware.
+- **Native ZAP listener (`zap://`, `zap+unix://`, `zap+vsock://`)**: Opens
+  on port `9999` (`--zap`, `ZAP_ADDR`, `ZAP_PORT`, canonical `zap://base.zt`)
+  or a host Unix domain socket (`zap+unix:///run/hanzo-base/base.sock`) and
+  microVM `zap+vsock://` channel, routing through the exact same `/v1`
+  handlers, access rules, and Hanzo IAM middleware.
 - **Fail-closed Pure-PQ mTLS 1.3 (`MLKEM1024` + `ML-DSA-65`)**: `tools/zappq`
   enforces Pure-PQ mTLS 1.3 (`MLKEM1024` key exchange + FIPS 204 `ML-DSA-65`
   identities) anchored to the native Hanzo Root CA (`/etc/hanzo/pki/ca.crt`)
-  for all `zap+pq://` dials (S3 storage, KMS secrets, Tasks, and IAM JWKS).
+  for all `zap://` dials (S3 storage, KMS secrets, Tasks, and IAM JWKS).
   Classical `zap+tls://` and unauthenticated fallbacks are refused fail-closed,
   and JWT verification natively validates FIPS 204 `ML-DSA-65` signatures.
 - **`.zt` internal service identity (`base.zt`, `iam.zt`, `s3.zt`, `kms.zt`)**:
