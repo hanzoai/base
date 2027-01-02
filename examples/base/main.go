@@ -10,7 +10,8 @@ import (
 	"hanzo.ai/base"
 	"hanzo.ai/base/apis"
 	"hanzo.ai/base/core"
-	_ "hanzo.ai/base/modules/crm" // the CRM, installable into any org's Base
+	_ "hanzo.ai/base/modules/community" // Developer Community forum collections
+	_ "hanzo.ai/base/modules/crm"       // the CRM, installable into any org's Base
 	"hanzo.ai/base/plugins/bootnode"
 	"hanzo.ai/base/plugins/calendar"
 	"hanzo.ai/base/plugins/cloudsql"

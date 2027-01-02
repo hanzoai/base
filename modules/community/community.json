@@ -1,0 +1,643 @@
+[
+  {
+    "name": "community_categories",
+    "type": "base",
+    "label": "Category",
+    "plural": "Categories",
+    "icon": "IconFolder",
+    "description": "Forum categories and subcategories for organizing community topics.",
+    "history": false,
+    "listRule": "",
+    "viewRule": "",
+    "createRule": "@request.auth.id != \"\"",
+    "updateRule": "@request.auth.id != \"\"",
+    "deleteRule": "@request.auth.id != \"\"",
+    "fields": [
+      {
+        "name": "slug",
+        "type": "text",
+        "label": "Slug",
+        "icon": "IconLink",
+        "required": true,
+        "max": 120,
+        "position": 1
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "label": "Name",
+        "icon": "IconTag",
+        "required": true,
+        "max": 120,
+        "position": 2
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "label": "Description",
+        "icon": "IconFileDescription",
+        "max": 1000,
+        "position": 3
+      },
+      {
+        "name": "color",
+        "type": "text",
+        "label": "Color",
+        "icon": "IconPalette",
+        "max": 32,
+        "position": 4
+      },
+      {
+        "name": "parent_slug",
+        "type": "text",
+        "label": "Parent slug",
+        "icon": "IconHierarchy",
+        "max": 120,
+        "position": 5
+      },
+      {
+        "name": "position",
+        "type": "number",
+        "label": "Position",
+        "icon": "IconArrowsSort",
+        "onlyInt": true,
+        "min": 0,
+        "position": 6
+      },
+      {
+        "name": "org_id",
+        "type": "text",
+        "label": "Organization",
+        "icon": "IconBuilding",
+        "max": 120,
+        "position": 7
+      },
+      {
+        "name": "created_by",
+        "type": "actor",
+        "label": "Created by",
+        "icon": "IconCreativeCommonsBy",
+        "onCreate": true,
+        "position": 8
+      },
+      {
+        "name": "updated_by",
+        "type": "actor",
+        "label": "Updated by",
+        "icon": "IconUserEdit",
+        "onCreate": true,
+        "onUpdate": true,
+        "position": 9
+      },
+      {
+        "name": "created",
+        "type": "autodate",
+        "label": "Created",
+        "icon": "IconCalendarPlus",
+        "onCreate": true,
+        "position": 10
+      },
+      {
+        "name": "updated",
+        "type": "autodate",
+        "label": "Last update",
+        "icon": "IconCalendarClock",
+        "onCreate": true,
+        "onUpdate": true,
+        "position": 11
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX `idx_community_categories_org_slug` ON `community_categories` (`org_id`, `slug`)",
+      "CREATE INDEX `idx_community_categories_position` ON `community_categories` (`position`)"
+    ]
+  },
+  {
+    "name": "community_tags",
+    "type": "base",
+    "label": "Tag",
+    "plural": "Tags",
+    "icon": "IconTags",
+    "description": "Cross-cutting topic tags for filtering and search.",
+    "history": false,
+    "listRule": "",
+    "viewRule": "",
+    "createRule": "@request.auth.id != \"\"",
+    "updateRule": "@request.auth.id != \"\"",
+    "deleteRule": "@request.auth.id != \"\"",
+    "fields": [
+      {
+        "name": "slug",
+        "type": "text",
+        "label": "Slug",
+        "icon": "IconLink",
+        "required": true,
+        "max": 120,
+        "position": 1
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "label": "Name",
+        "icon": "IconTag",
+        "required": true,
+        "max": 120,
+        "position": 2
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "label": "Description",
+        "icon": "IconFileDescription",
+        "max": 1000,
+        "position": 3
+      },
+      {
+        "name": "org_id",
+        "type": "text",
+        "label": "Organization",
+        "icon": "IconBuilding",
+        "max": 120,
+        "position": 4
+      },
+      {
+        "name": "created_by",
+        "type": "actor",
+        "label": "Created by",
+        "icon": "IconCreativeCommonsBy",
+        "onCreate": true,
+        "position": 5
+      },
+      {
+        "name": "updated_by",
+        "type": "actor",
+        "label": "Updated by",
+        "icon": "IconUserEdit",
+        "onCreate": true,
+        "onUpdate": true,
+        "position": 6
+      },
+      {
+        "name": "created",
+        "type": "autodate",
+        "label": "Created",
+        "icon": "IconCalendarPlus",
+        "onCreate": true,
+        "position": 7
+      },
+      {
+        "name": "updated",
+        "type": "autodate",
+        "label": "Last update",
+        "icon": "IconCalendarClock",
+        "onCreate": true,
+        "onUpdate": true,
+        "position": 8
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX `idx_community_tags_org_slug` ON `community_tags` (`org_id`, `slug`)"
+    ]
+  },
+  {
+    "name": "community_topics",
+    "type": "base",
+    "label": "Topic",
+    "plural": "Topics",
+    "icon": "IconMessage2",
+    "description": "Developer community discussion threads.",
+    "history": true,
+    "listRule": "",
+    "viewRule": "",
+    "createRule": "@request.auth.id != \"\"",
+    "updateRule": "@request.auth.id != \"\"",
+    "deleteRule": "@request.auth.id != \"\"",
+    "fields": [
+      {
+        "name": "slug",
+        "type": "text",
+        "label": "Slug",
+        "icon": "IconLink",
+        "required": true,
+        "max": 200,
+        "position": 1
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "label": "Title",
+        "icon": "IconHeading",
+        "required": true,
+        "max": 300,
+        "position": 2
+      },
+      {
+        "name": "excerpt",
+        "type": "text",
+        "label": "Excerpt",
+        "icon": "IconAlignLeft",
+        "max": 600,
+        "position": 3
+      },
+      {
+        "name": "body",
+        "type": "text",
+        "label": "Body",
+        "icon": "IconNotes",
+        "max": 65536,
+        "position": 4
+      },
+      {
+        "name": "category_slug",
+        "type": "text",
+        "label": "Category",
+        "icon": "IconFolder",
+        "required": true,
+        "max": 120,
+        "position": 5
+      },
+      {
+        "name": "tags",
+        "type": "json",
+        "label": "Tags",
+        "icon": "IconTags",
+        "maxSize": 65536,
+        "position": 6
+      },
+      {
+        "name": "author_id",
+        "type": "text",
+        "label": "Author ID",
+        "icon": "IconId",
+        "max": 120,
+        "position": 7
+      },
+      {
+        "name": "author_name",
+        "type": "text",
+        "label": "Author name",
+        "icon": "IconUser",
+        "max": 160,
+        "position": 8
+      },
+      {
+        "name": "author_avatar",
+        "type": "text",
+        "label": "Author avatar",
+        "icon": "IconPhoto",
+        "max": 500,
+        "position": 9
+      },
+      {
+        "name": "pinned",
+        "type": "bool",
+        "label": "Pinned",
+        "icon": "IconPin",
+        "position": 10
+      },
+      {
+        "name": "locked",
+        "type": "bool",
+        "label": "Locked",
+        "icon": "IconLock",
+        "position": 11
+      },
+      {
+        "name": "solved",
+        "type": "bool",
+        "label": "Solved",
+        "icon": "IconCircleCheck",
+        "position": 12
+      },
+      {
+        "name": "reply_count",
+        "type": "number",
+        "label": "Replies",
+        "icon": "IconMessages",
+        "onlyInt": true,
+        "min": 0,
+        "position": 13
+      },
+      {
+        "name": "view_count",
+        "type": "number",
+        "label": "Views",
+        "icon": "IconEye",
+        "onlyInt": true,
+        "min": 0,
+        "position": 14
+      },
+      {
+        "name": "last_activity_at",
+        "type": "date",
+        "label": "Last activity",
+        "icon": "IconClock",
+        "position": 15
+      },
+      {
+        "name": "participants",
+        "type": "json",
+        "label": "Participants",
+        "icon": "IconUsers",
+        "maxSize": 65536,
+        "position": 16
+      },
+      {
+        "name": "org_id",
+        "type": "text",
+        "label": "Organization",
+        "icon": "IconBuilding",
+        "max": 120,
+        "position": 17
+      },
+      {
+        "name": "created_by",
+        "type": "actor",
+        "label": "Created by",
+        "icon": "IconCreativeCommonsBy",
+        "onCreate": true,
+        "position": 18
+      },
+      {
+        "name": "updated_by",
+        "type": "actor",
+        "label": "Updated by",
+        "icon": "IconUserEdit",
+        "onCreate": true,
+        "onUpdate": true,
+        "position": 19
+      },
+      {
+        "name": "created",
+        "type": "autodate",
+        "label": "Created",
+        "icon": "IconCalendarPlus",
+        "onCreate": true,
+        "position": 20
+      },
+      {
+        "name": "updated",
+        "type": "autodate",
+        "label": "Last update",
+        "icon": "IconCalendarClock",
+        "onCreate": true,
+        "onUpdate": true,
+        "position": 21
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX `idx_community_topics_org_slug` ON `community_topics` (`org_id`, `slug`)",
+      "CREATE INDEX `idx_community_topics_category` ON `community_topics` (`org_id`, `category_slug`)",
+      "CREATE INDEX `idx_community_topics_activity` ON `community_topics` (`pinned`, `last_activity_at`)",
+      "CREATE INDEX `idx_community_topics_solved` ON `community_topics` (`org_id`, `solved`)"
+    ]
+  },
+  {
+    "name": "community_posts",
+    "type": "base",
+    "label": "Post",
+    "plural": "Posts",
+    "icon": "IconMessage",
+    "description": "Replies within a community discussion topic.",
+    "history": true,
+    "listRule": "",
+    "viewRule": "",
+    "createRule": "@request.auth.id != \"\"",
+    "updateRule": "@request.auth.id != \"\"",
+    "deleteRule": "@request.auth.id != \"\"",
+    "fields": [
+      {
+        "name": "topic_id",
+        "type": "relation",
+        "label": "Topic",
+        "collectionId": "community_topics",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true,
+        "icon": "IconMessage2",
+        "position": 1
+      },
+      {
+        "name": "post_number",
+        "type": "number",
+        "label": "Post number",
+        "icon": "IconHash",
+        "onlyInt": true,
+        "min": 1,
+        "position": 2
+      },
+      {
+        "name": "body",
+        "type": "text",
+        "label": "Body",
+        "icon": "IconNotes",
+        "required": true,
+        "max": 65536,
+        "position": 3
+      },
+      {
+        "name": "author_id",
+        "type": "text",
+        "label": "Author ID",
+        "icon": "IconId",
+        "max": 120,
+        "position": 4
+      },
+      {
+        "name": "author_name",
+        "type": "text",
+        "label": "Author name",
+        "icon": "IconUser",
+        "max": 160,
+        "position": 5
+      },
+      {
+        "name": "author_avatar",
+        "type": "text",
+        "label": "Author avatar",
+        "icon": "IconPhoto",
+        "max": 500,
+        "position": 6
+      },
+      {
+        "name": "is_solution",
+        "type": "bool",
+        "label": "Solution",
+        "icon": "IconCircleCheck",
+        "position": 7
+      },
+      {
+        "name": "likes_count",
+        "type": "number",
+        "label": "Likes",
+        "icon": "IconHeart",
+        "onlyInt": true,
+        "min": 0,
+        "position": 8
+      },
+      {
+        "name": "org_id",
+        "type": "text",
+        "label": "Organization",
+        "icon": "IconBuilding",
+        "max": 120,
+        "position": 9
+      },
+      {
+        "name": "created_by",
+        "type": "actor",
+        "label": "Created by",
+        "icon": "IconCreativeCommonsBy",
+        "onCreate": true,
+        "position": 10
+      },
+      {
+        "name": "updated_by",
+        "type": "actor",
+        "label": "Updated by",
+        "icon": "IconUserEdit",
+        "onCreate": true,
+        "onUpdate": true,
+        "position": 11
+      },
+      {
+        "name": "created",
+        "type": "autodate",
+        "label": "Created",
+        "icon": "IconCalendarPlus",
+        "onCreate": true,
+        "position": 12
+      },
+      {
+        "name": "updated",
+        "type": "autodate",
+        "label": "Last update",
+        "icon": "IconCalendarClock",
+        "onCreate": true,
+        "onUpdate": true,
+        "position": 13
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX `idx_community_posts_topic` ON `community_posts` (`topic_id`, `post_number`)",
+      "CREATE INDEX `idx_community_posts_org` ON `community_posts` (`org_id`, `created`)"
+    ]
+  },
+  {
+    "name": "community_votes",
+    "type": "base",
+    "label": "Vote",
+    "plural": "Votes",
+    "icon": "IconThumbUp",
+    "description": "Upvotes and reactions on community topics and posts.",
+    "history": false,
+    "listRule": "",
+    "viewRule": "",
+    "createRule": "@request.auth.id != \"\"",
+    "updateRule": "@request.auth.id != \"\"",
+    "deleteRule": "@request.auth.id != \"\"",
+    "fields": [
+      {
+        "name": "target_type",
+        "type": "select",
+        "label": "Target type",
+        "icon": "IconTarget",
+        "required": true,
+        "maxSelect": 1,
+        "values": [
+          "topic",
+          "post"
+        ],
+        "options": [
+          {
+            "value": "topic",
+            "label": "Topic",
+            "color": "blue",
+            "position": 0
+          },
+          {
+            "value": "post",
+            "label": "Post",
+            "color": "green",
+            "position": 1
+          }
+        ],
+        "position": 1
+      },
+      {
+        "name": "target_id",
+        "type": "text",
+        "label": "Target ID",
+        "icon": "IconId",
+        "required": true,
+        "max": 120,
+        "position": 2
+      },
+      {
+        "name": "user_id",
+        "type": "text",
+        "label": "User ID",
+        "icon": "IconUser",
+        "required": true,
+        "max": 120,
+        "position": 3
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "label": "Value",
+        "icon": "IconPlusMinus",
+        "onlyInt": true,
+        "min": -1,
+        "max": 1,
+        "position": 4
+      },
+      {
+        "name": "org_id",
+        "type": "text",
+        "label": "Organization",
+        "icon": "IconBuilding",
+        "max": 120,
+        "position": 5
+      },
+      {
+        "name": "created_by",
+        "type": "actor",
+        "label": "Created by",
+        "icon": "IconCreativeCommonsBy",
+        "onCreate": true,
+        "position": 6
+      },
+      {
+        "name": "updated_by",
+        "type": "actor",
+        "label": "Updated by",
+        "icon": "IconUserEdit",
+        "onCreate": true,
+        "onUpdate": true,
+        "position": 7
+      },
+      {
+        "name": "created",
+        "type": "autodate",
+        "label": "Created",
+        "icon": "IconCalendarPlus",
+        "onCreate": true,
+        "position": 8
+      },
+      {
+        "name": "updated",
+        "type": "autodate",
+        "label": "Last update",
+        "icon": "IconCalendarClock",
+        "onCreate": true,
+        "onUpdate": true,
+        "position": 9
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX `idx_community_votes_unique` ON `community_votes` (`org_id`, `target_type`, `target_id`, `user_id`)",
+      "CREATE INDEX `idx_community_votes_target` ON `community_votes` (`target_type`, `target_id`)"
+    ]
+  }
+]

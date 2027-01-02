@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"hanzo.ai/base/modules"
+	_ "hanzo.ai/base/modules/community"
 	"hanzo.ai/base/tests"
 )
 
@@ -70,5 +71,15 @@ func TestInstall(t *testing.T) {
 
 	if _, err := modules.Install(app, "nothing_by_this_name"); !errors.Is(err, modules.ErrUnknownModule) {
 		t.Fatalf("an unknown module must be ErrUnknownModule, got %v", err)
+	}
+}
+
+func TestCommunityModuleRegistered(t *testing.T) {
+	m, ok := modules.Get("community")
+	if !ok {
+		t.Fatal("community module must be registered")
+	}
+	if len(m.Names()) != 5 {
+		t.Fatalf("community module collections = %v, want 5", m.Names())
 	}
 }
